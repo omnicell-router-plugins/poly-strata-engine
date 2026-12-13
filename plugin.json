@@ -1,0 +1,22 @@
+{
+  "id": "poly-strata-engine",
+  "name": "PolyStrata Engine",
+  "version": "0.1.0",
+  "apiVersion": 3,
+  "type": "local-engine",
+  "description": {
+    "en-US": "The PolyStrata (simplexai-labs) strata-poly local inference engine: MoE expert-offload GGUF serving through its Python terminal front-end; OpenAI / Anthropic-compatible API.",
+    "zh-CN": "PolyStrata（simplexai-labs）strata-poly 本地推理引擎：通过其 Python 终端前端提供 MoE 专家离载 GGUF 推理；提供 OpenAI / Anthropic 兼容 API。"
+  },
+  "logo": "logo.png",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-13",
+      "notes": {
+        "en-US": "- First release: the PolyStrata strata-poly engine as a 'local-engine' plugin (ADR-0049). Installs the vendor's pinned strata-poly archive, launches the vendor's `serve/server.py` front-end with a generated run config, prepares the tokenizer pack through the vendor's own tool, and ships the vendor's 16-family/58-model GGUF catalog.",
+        "zh-CN": "- 首个版本：将 PolyStrata strata-poly 引擎改为 'local-engine' 插件（ADR-0049）。安装厂商固定的 strata-poly 压缩包，使用生成的运行配置启动厂商 `serve/server.py` 前端，通过厂商工具准备分词器包，并内置厂商的 16 个系列、58 个模型的 GGUF 目录。"
+      }
+    }
+  ]
+}
