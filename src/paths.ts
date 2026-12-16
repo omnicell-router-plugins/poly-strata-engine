@@ -68,6 +68,8 @@ export function isGguf(modelPath: string): boolean {
 }
 
 const SHARD1_RE = /-00001-of-(\d{5})\.gguf$/i;
+const SHARD_ANY_RE = /^(.*)-(\d{5})-of-(\d{5})(\.gguf)$/i;
+const MAX_SPLIT_SHARDS = 64;
 
 /** The sibling second-shard name a GGUF split expects beside shard 1.
  *  Most families publish that file directly; the GSQ-RCO builds publish one
@@ -78,6 +80,28 @@ export function expectedShard2(modelPath: string): string | null {
   const hit = SHARD1_RE.exec(base);
   if (!hit) return null;
   return path.join(path.dirname(modelPath), base.replace(SHARD1_RE, `-00002-of-${hit[1]}.gguf`));
+}
+
+/** Every shard file expected on disk for a GGUF checkpoint. Multi-part splits
+ *  (`-00001-of-00004.gguf` etc.) require all shards, not just shard 2. */
+export function expectedShards(modelPath: string): string[] {
+  const dir = path.dirname(modelPath);
+  const base = path.basename(modelPath);
+  const hit = SHARD_ANY_RE.exec(base);
+  if (!hit) return [modelPath];
+  const total = Number(hit[3]);
+  if (!Number.isSafeInteger(total) || total < 2 || total > MAX_SPLIT_SHARDS) return [modelPath];
+  const prefix = hit[1];
+  const ext = hit[4];
+  return Array.from(
+    { length: total },
+    (_, i) => path.join(dir, `${prefix}-${String(i + 1).padStart(5, '0')}-of-${String(total).padStart(5, '0')}${ext}`),
+  );
+}
+
+/** Split shard paths that are absent from disk. */
+export function missingShards(modelPath: string): string[] {
+  return expectedShards(modelPath).filter((shard) => !fs.existsSync(shard));
 }
 
 /** The shared `ngram/` source for a split whose second shard is published
@@ -97,7 +121,6 @@ export function sharedShardSource(modelPath: string): string | null {
 }
 
 export function shardGroupReady(modelPath: string): boolean {
-  const expected = expectedShard2(modelPath);
-  return !expected || fs.existsSync(expected);
+  return missingShards(modelPath).length === 0;
 }
 

@@ -8,6 +8,24 @@
     "en-US": "The PolyStrata (simplexai-labs) strata-poly local inference engine: MoE expert-offload GGUF serving through its Python terminal front-end; OpenAI / Anthropic-compatible API.",
     "zh-CN": "PolyStrata（simplexai-labs）strata-poly 本地推理引擎：通过其 Python 终端前端提供 MoE 专家离载 GGUF 推理；提供 OpenAI / Anthropic 兼容 API。"
   },
+  "warningLabels": {
+    "frontend_workspace": {
+      "en-US": "Install the PolyStrata Python front-end from Local Engines or point Setup to an existing terminal/ folder.",
+      "zh-CN": "请在本地引擎页面安装 PolyStrata Python 前端，或在引擎设置中指向现有的 terminal/ 目录。"
+    },
+    "python_runtime": {
+      "en-US": "Python 3.10+ (with venv) is required for the PolyStrata terminal front-end. Install Python 3.10+ or pin a compatible interpreter in Engine Setup.",
+      "zh-CN": "PolyStrata 终端前端需要 Python 3.10+（含 venv 模块）。请安装 Python 3.10+ 或在引擎设置中指定兼容解释器。"
+    },
+    "python_venv": {
+      "en-US": "Python {python} is missing the standard-library venv module (on Debian/Ubuntu run `sudo apt install python3-venv`), needed to create the front-end environment.",
+      "zh-CN": "Python 解释器 {python} 缺少标准库 venv 模块（在 Debian/Ubuntu 上可执行 `sudo apt install python3-venv`），无法创建前端虚拟环境。"
+    },
+    "cuda_runtime": {
+      "en-US": "CUDA shared library ({lib}) was not found beside the front-end venv or on the system path. Reinstall the Python front-end or install a matching CUDA Toolkit.",
+      "zh-CN": "在前端虚拟环境或系统路径中未找到 CUDA 运行库（{lib}）。请从引擎卡片重新安装 Python 前端，或安装对应版本的 CUDA Toolkit。"
+    }
+  },
   "logo": "logo.png",
   "changelog": [
     {

@@ -39,6 +39,7 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "GLM-5.3-Flash-GSQ-RCO-3.0bit-q4kattn.gguf",
           "downloadBytes": 113585695168,
           "ramGb": 96,
+          "arenaGb": 107.2,
           "vendor": true,
           "profile": "expert-profile-glm.txt"
         },
@@ -72,6 +73,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00001-of-00004.gguf",
           "downloadBytes": 101844951808,
           "ramGb": 82,
+          "arenaGb": 92.5,
+          "vramBesideGb": 12.5,
           "vendor": true,
           "profile": "expert-profile-glm.txt"
         },
@@ -90,6 +93,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "GLM-5.3-Flash-REAP50-Q3_K_M.gguf",
           "downloadBytes": 78776759712,
           "ramGb": 60,
+          "arenaGb": 72.1,
+          "vramBesideGb": 11,
           "vendor": true,
           "profile": "expert-profile-glm-reap50.txt"
         }
@@ -132,9 +137,12 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf",
           "downloadBytes": 90860736928,
           "ramGb": 72,
+          "arenaGb": 83.9,
+          "vramBesideGb": 11.5,
           "vendor": true
         }
-      ]
+      ],
+      "rowBytes": 6880
     },
     {
       "id": "lfm25",
@@ -163,6 +171,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "LFM2.5-24B-A2B-UD-Q4_K_XL.gguf",
           "downloadBytes": 14876901632,
           "ramGb": 20,
+          "arenaGb": 14.0,
+          "vramBesideGb": 4.1,
           "vendor": true
         },
         {
@@ -180,6 +190,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "LFM2.5-24B-A2B-UD-Q3_K_XL.gguf",
           "downloadBytes": 10947100928,
           "ramGb": 16,
+          "arenaGb": 10.2,
+          "vramBesideGb": 3.9,
           "vendor": true
         },
         {
@@ -197,6 +209,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "LFM2.5-24B-A2B-QAD-Q4_0.gguf",
           "downloadBytes": 13578190880,
           "ramGb": 18,
+          "arenaGb": 12.9,
+          "vramBesideGb": 3.8,
           "vendor": true
         },
         {
@@ -214,6 +228,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "LFM2.5-24B-A2B-UD-Q6_K_XL.gguf",
           "downloadBytes": 21861204224,
           "ramGb": 27,
+          "arenaGb": 20.9,
+          "vramBesideGb": 4.4,
           "vendor": true
         },
         {
@@ -231,9 +247,12 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "LFM2.5-24B-A2B-Q8_0.gguf",
           "downloadBytes": 25493733344,
           "ramGb": 31,
+          "arenaGb": 24.4,
+          "vramBesideGb": 4.5,
           "vendor": true
         }
-      ]
+      ],
+      "rowBytes": 20480
     },
     {
       "id": "inkling",
@@ -263,6 +282,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf",
           "downloadBytes": 18269108896,
           "ramGb": 21,
+          "arenaGb": 15.797846016,
+          "vramBesideGb": 3.7,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -286,6 +307,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
           "downloadBytes": 12064607808,
           "ramGb": 15,
+          "arenaGb": 9.523298304,
+          "vramBesideGb": 3.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -309,6 +332,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Mainline_Support/Inkling-2-Mini-UD-Q3_K_XL.gguf",
           "downloadBytes": 14271127456,
           "ramGb": 17,
+          "arenaGb": 12.198739968,
+          "vramBesideGb": 3.6,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -332,6 +357,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Mainline_Support/Inkling-2-Mini-UD-Q2_K_XL.gguf",
           "downloadBytes": 9778064768,
           "ramGb": 13,
+          "arenaGb": 7.888306176,
+          "vramBesideGb": 3.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -340,7 +367,9 @@ export const POLY_CATALOG: PolyCatalog = {
           },
           "profile": "expert-profile-inkling-mini.txt"
         }
-      ]
+      ],
+      "rowBytes": 32768,
+      "visionVramGb": 1.3
     },
     {
       "id": "flint",
@@ -369,6 +398,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "flint-UD-Q4_K_XL.gguf",
           "downloadBytes": 25054688704,
           "ramGb": 29,
+          "arenaGb": 23.1,
+          "vramBesideGb": 4.0,
           "vendor": true
         },
         {
@@ -386,6 +417,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "flint-UD-Q3_K_XL.gguf",
           "downloadBytes": 18494977472,
           "ramGb": 22,
+          "arenaGb": 16.5,
+          "vramBesideGb": 3.8,
           "vendor": true
         },
         {
@@ -403,6 +436,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "flint-UD-Q6_K_XL.gguf",
           "downloadBytes": 36319999424,
           "ramGb": 40,
+          "arenaGb": 34.2,
+          "vramBesideGb": 4.3,
           "vendor": true
         },
         {
@@ -420,9 +455,12 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "flint-Q8_0.gguf",
           "downloadBytes": 42301076928,
           "ramGb": 46,
+          "arenaGb": 40.2,
+          "vramBesideGb": 4.3,
           "vendor": true
         }
-      ]
+      ],
+      "rowBytes": 28672
     },
     {
       "id": "kolibri",
@@ -451,6 +489,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Kolibri-1-Q4_K_M.gguf",
           "downloadBytes": 47454113472,
           "ramGb": 52,
+          "arenaGb": 45.7,
+          "vramBesideGb": 4.1,
           "vendor": true
         },
         {
@@ -468,6 +508,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Kolibri-1-Q2_K.gguf",
           "downloadBytes": 28634017760,
           "ramGb": 33,
+          "arenaGb": 26.9,
+          "vramBesideGb": 4.1,
           "vendor": true
         },
         {
@@ -485,10 +527,13 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Kolibri-1-Q3_K_M.gguf",
           "downloadBytes": 37523996640,
           "ramGb": 42,
+          "arenaGb": 35.8,
+          "vramBesideGb": 4.1,
           "vendor": true
         }
       ],
-      "toolCallRecovery": true
+      "toolCallRecovery": true,
+      "rowBytes": 20480
     },
     {
       "id": "groot",
@@ -517,6 +562,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "GrootTeam_Groot-19B-A3B-261023-Q4_K_M.gguf",
           "downloadBytes": 13387161792,
           "ramGb": 17,
+          "arenaGb": 9.937354752,
+          "vramBesideGb": 4.9,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-GrootTeam_Groot-19B-A3B-261023-bf16.gguf",
@@ -539,6 +586,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "GrootTeam_Groot-19B-A3B-261023-Q6_K.gguf",
           "downloadBytes": 17694146752,
           "ramGb": 21,
+          "arenaGb": 14.121172992,
+          "vramBesideGb": 5.0,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-GrootTeam_Groot-19B-A3B-261023-bf16.gguf",
@@ -561,6 +610,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "GrootTeam_Groot-19B-A3B-261023-Q8_0.gguf",
           "downloadBytes": 21132951744,
           "ramGb": 24,
+          "arenaGb": 17.540579328,
+          "vramBesideGb": 5.0,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-GrootTeam_Groot-19B-A3B-261023-bf16.gguf",
@@ -568,7 +619,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "0140cef0473d63595a030c68b75b2c8d110bb623bb12ae5993c0cfdfb2d2b0a7"
           }
         }
-      ]
+      ],
+      "rowBytes": 22528,
+      "visionVramGb": 1.6
     },
     {
       "id": "qwen36",
@@ -597,6 +650,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen3.6-35B-A3B-UD-Q3_K_M.gguf",
           "downloadBytes": 18003686304,
           "ramGb": 21,
+          "arenaGb": 14.6,
+          "vramBesideGb": 4.8,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -619,6 +674,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
           "downloadBytes": 13473412000,
           "ramGb": 17,
+          "arenaGb": 10.8,
+          "vramBesideGb": 4.2,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -641,6 +698,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
           "downloadBytes": 23562671008,
           "ramGb": 27,
+          "arenaGb": 20.1,
+          "vramBesideGb": 4.7,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -649,7 +708,9 @@ export const POLY_CATALOG: PolyCatalog = {
           }
         }
       ],
-      "tailSkip": 6
+      "tailSkip": 6,
+      "rowBytes": 26624,
+      "visionVramGb": 1.6
     },
     {
       "id": "clover",
@@ -678,6 +739,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Diffuspace-Clover-35B-A3B-Preview-Q3_K_M.gguf",
           "downloadBytes": 16767725024,
           "ramGb": 20,
+          "arenaGb": 15.3,
+          "vramBesideGb": 3.4,
           "vendor": true
         },
         {
@@ -695,6 +758,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Clover-35B-A3B-Preview.APEX-I-NanoPlus-V2.1.gguf",
           "downloadBytes": 12557370304,
           "ramGb": 16,
+          "arenaGb": 10.8,
+          "vramBesideGb": 3.6,
           "vendor": true
         },
         {
@@ -712,9 +777,12 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Diffuspace-Clover-35B-A3B-Preview-Q4_K_M.gguf",
           "downloadBytes": 21169718752,
           "ramGb": 25,
+          "arenaGb": 19.5,
+          "vramBesideGb": 3.5,
           "vendor": true
         }
-      ]
+      ],
+      "rowBytes": 20480
     },
     {
       "id": "ornith",
@@ -743,6 +811,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Ornith-1.5-35B-A3B-APEX-MTP-I-Compact.gguf",
           "downloadBytes": 18337144608,
           "ramGb": 22,
+          "arenaGb": 15.8,
+          "vramBesideGb": 4.2,
           "vendor": true,
           "mmproj": {
             "path": "mmproj.gguf",
@@ -765,6 +835,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Ornith-1.5-35B-A3B-APEX-MTP-I-Mini.gguf",
           "downloadBytes": 15265504032,
           "ramGb": 18,
+          "arenaGb": 12.9,
+          "vramBesideGb": 3.9,
           "vendor": true,
           "mmproj": {
             "path": "mmproj.gguf",
@@ -787,6 +859,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Ornith-1.5-35B-A3B-APEX-MTP-I-Quality.gguf",
           "downloadBytes": 24617695008,
           "ramGb": 28,
+          "arenaGb": 21.6,
+          "vramBesideGb": 4.4,
           "vendor": true,
           "mmproj": {
             "path": "mmproj.gguf",
@@ -794,7 +868,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "e277123529451fbcff6d880ad5bd7ada999f9d5e6339ba3639d06c5cef4763b1"
           }
         }
-      ]
+      ],
+      "rowBytes": 26624,
+      "visionVramGb": 1.6
     },
     {
       "id": "gemma4",
@@ -823,6 +899,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "gemma-4-26B-A4B-it-UD-Q3_K_M.gguf",
           "downloadBytes": 13921556672,
           "ramGb": 18,
+          "arenaGb": 10.3,
+          "vramBesideGb": 5.8,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -845,6 +923,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "gemma-4-26B-A4B-it-UD-Q2_K_XL.gguf",
           "downloadBytes": 11739993024,
           "ramGb": 15,
+          "arenaGb": 8.7,
+          "vramBesideGb": 4.6,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -867,6 +947,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
           "downloadBytes": 18140600512,
           "ramGb": 21,
+          "arenaGb": 14.3,
+          "vramBesideGb": 5.3,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -889,6 +971,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
           "downloadBytes": 15442105888,
           "ramGb": 19,
+          "arenaGb": 12.8,
+          "vramBesideGb": 4.1,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -896,7 +980,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "418a6d8723067cd712235facbbc5cba6c8fbbd413fc1292d2aace5a027d5a42f"
           }
         }
-      ]
+      ],
+      "rowBytes": 28672,
+      "visionVramGb": 2.4
     },
     {
       "id": "tiel",
@@ -925,6 +1011,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf",
           "downloadBytes": 18137757664,
           "ramGb": 21,
+          "arenaGb": 14.6,
+          "vramBesideGb": 4.7,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -947,6 +1035,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
           "downloadBytes": 14503401440,
           "ramGb": 18,
+          "arenaGb": 11.5,
+          "vramBesideGb": 4.4,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -969,6 +1059,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf",
           "downloadBytes": 23652702176,
           "ramGb": 27,
+          "arenaGb": 20.0,
+          "vramBesideGb": 4.8,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -976,7 +1068,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "d9ce31026d1cb1f3f8d5152e2e2a014d9d2b302b6c93a7dc07bb0a0487f52837"
           }
         }
-      ]
+      ],
+      "rowBytes": 26624,
+      "visionVramGb": 1.6
     },
     {
       "id": "minicpmv",
@@ -1005,6 +1099,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf",
           "downloadBytes": 22285830880,
           "ramGb": 25,
+          "arenaGb": 19.5,
+          "vramBesideGb": 3.4,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-model-f16.gguf",
@@ -1027,6 +1123,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "MiniCPM-V-4_7-35B-A3B-mix_q3gud_im.gguf",
           "downloadBytes": 16623520768,
           "ramGb": 19,
+          "arenaGb": 13.8,
+          "vramBesideGb": 3.4,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-model-f16.gguf",
@@ -1049,6 +1147,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "MiniCPM-V-4_7-35B-A3B-Q6_K.gguf",
           "downloadBytes": 29633132512,
           "ramGb": 31,
+          "arenaGb": 26.4,
+          "vramBesideGb": 3.4,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-model-f16.gguf",
@@ -1056,7 +1156,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "bff3b688e14c300eca273092c37c50a0ddfcc2054e079af1a0480edeed5d20f1"
           }
         }
-      ]
+      ],
+      "rowBytes": 26624,
+      "visionVramGb": 2.0
     },
     {
       "id": "ornith122",
@@ -1095,6 +1197,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00001-of-00003.gguf",
           "downloadBytes": 60669979089,
           "ramGb": 47,
+          "arenaGb": 53.3,
+          "vramBesideGb": 8.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -1117,6 +1221,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Ornith-1.5-122B-UD-Q2_K_XL.gguf",
           "downloadBytes": 45442677312,
           "ramGb": 32,
+          "arenaGb": 38.5,
+          "vramBesideGb": 8.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -1139,6 +1245,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Ornith-1.5-122B-UD-IQ3_XXS.gguf",
           "downloadBytes": 50424392256,
           "ramGb": 37,
+          "arenaGb": 43.2,
+          "vramBesideGb": 8.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -1171,6 +1279,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q4_K_XL/Ornith-1.5-122B-UD-Q4_K_XL-00001-of-00003.gguf",
           "downloadBytes": 80622496209,
           "ramGb": 66,
+          "arenaGb": 73.0,
+          "vramBesideGb": 8.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -1208,6 +1318,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Q8_0/Ornith-1.5-122B-Q8_0-00001-of-00004.gguf",
           "downloadBytes": 133464435281,
           "ramGb": 119,
+          "arenaGb": 125.8,
+          "vramBesideGb": 8.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-F16.gguf",
@@ -1215,7 +1327,9 @@ export const POLY_CATALOG: PolyCatalog = {
             "sha256": "39db176176a904b101f5173a4f03e785990f9279f94ab373c4fd629ae7011817"
           }
         }
-      ]
+      ],
+      "rowBytes": 26624,
+      "visionVramGb": 1.6
     },
     {
       "id": "qwen4",
@@ -1250,6 +1364,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
           "downloadBytes": 25377188384,
           "ramGb": 16,
+          "arenaGb": 10.18,
+          "vramBesideGb": 4.0,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1278,6 +1394,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
           "downloadBytes": 28584618528,
           "ramGb": 20,
+          "arenaGb": 13.27,
+          "vramBesideGb": 4.2,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1306,6 +1424,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
           "downloadBytes": 31783823904,
           "ramGb": 24,
+          "arenaGb": 16.14,
+          "vramBesideGb": 4.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1334,6 +1454,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
           "downloadBytes": 32939362848,
           "ramGb": 24,
+          "arenaGb": 17.45,
+          "vramBesideGb": 4.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1362,6 +1484,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
           "downloadBytes": 37142186528,
           "ramGb": 32,
+          "arenaGb": 21.39,
+          "vramBesideGb": 4.8,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1390,6 +1514,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
           "downloadBytes": 53114309152,
           "ramGb": 40,
+          "arenaGb": 26.42,
+          "vramBesideGb": 5.2,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1418,6 +1544,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
           "downloadBytes": 63193479712,
           "ramGb": 48,
+          "arenaGb": 34.23,
+          "vramBesideGb": 6.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-BF16.gguf",
@@ -1427,7 +1555,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "profile": "expert-profile-qwen4.txt"
         }
       ],
-      "license": "Apache 2.0: https://huggingface.co/Qwen/Qwen4-35B-A3B"
+      "license": "Apache 2.0: https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "visionVramGb": 1.6
     },
     {
       "id": "qwen4-gsq",
@@ -1462,6 +1591,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
           "downloadBytes": 36049701504,
           "ramGb": 16,
+          "arenaGb": 10.08,
+          "vramBesideGb": 4.0,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
@@ -1489,6 +1620,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",
           "downloadBytes": 37126236800,
           "ramGb": 20,
+          "arenaGb": 11.08,
+          "vramBesideGb": 4.2,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
@@ -1516,6 +1649,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
           "downloadBytes": 38201223808,
           "ramGb": 24,
+          "arenaGb": 12.11,
+          "vramBesideGb": 4.5,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
@@ -1543,6 +1678,8 @@ export const POLY_CATALOG: PolyCatalog = {
           "anchor": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
           "downloadBytes": 39277259392,
           "ramGb": 32,
+          "arenaGb": 13.12,
+          "vramBesideGb": 4.7,
           "vendor": true,
           "mmproj": {
             "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
@@ -1551,7 +1688,872 @@ export const POLY_CATALOG: PolyCatalog = {
           }
         }
       ],
-      "license": "Apache 2.0: https://huggingface.co/Qwen/Qwen4-35B-A3B"
+      "license": "Apache 2.0: https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "visionVramGb": 1.6
+    },
+    {
+      "id": "qwen",
+      "title": "Qwen3.8-Flash-Next",
+      "by": "Qwen; GSQ-RCO quants by ISTA-DASLab",
+      "about": "the original model",
+      "architectures": [
+        "qwen4exp"
+      ],
+      "layout": {
+        "kind": "gguf-inplace",
+        "arch": "qwen4exp"
+      },
+      "models": [
+        {
+          "id": "Q2_0",
+          "about": "2-bit, the fastest",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+          "files": [
+            {
+              "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+              "size": 37623740192,
+              "sha256": "69820c02ec7d0b45ef2ebb19d6620299db749fe2aded7f39f93c6b88b199b720"
+            },
+            {
+              "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+              "size": 28800138432,
+              "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+            }
+          ],
+          "anchor": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+          "downloadBytes": 67331421632,
+          "ramGb": 48,
+          "arenaGb": 34.0,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
+          }
+        },
+        {
+          "id": "IQ2_XS",
+          "about": "2-bit i-quant, a little better quality, close in speed",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+          "files": [
+            {
+              "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+              "size": 39225954592,
+              "sha256": "92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7"
+            },
+            {
+              "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf",
+              "size": 28800138432,
+              "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+            }
+          ],
+          "anchor": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+          "downloadBytes": 68933636032,
+          "ramGb": 48,
+          "arenaGb": 35.5,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
+          }
+        },
+        {
+          "id": "IQ3_XXS",
+          "about": "3-bit i-quant, better quality, slower (more CPU work per token)",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+          "files": [
+            {
+              "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+              "size": 47039860096,
+              "sha256": "219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15"
+            },
+            {
+              "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+              "size": 28800138432,
+              "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+            }
+          ],
+          "anchor": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "downloadBytes": 76747541536,
+          "ramGb": 60,
+          "arenaGb": 42.9,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
+          }
+        },
+        {
+          "id": "IQ3_S",
+          "about": "3.5-bit i-quant, the best quality (matches the full model), the slowest; needs a 64 GB PC with little else running",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+          "files": [
+            {
+              "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+              "size": 54817524224,
+              "sha256": "4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3"
+            },
+            {
+              "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+              "size": 28800138432,
+              "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+            }
+          ],
+          "anchor": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+          "downloadBytes": 84525205664,
+          "ramGb": 62,
+          "arenaGb": 50.3,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
+          }
+        }
+      ],
+      "rowBytes": 28160,
+      "visionVramGb": 1.4
+    },
+    {
+      "id": "swift",
+      "title": "Swift 1.5",
+      "by": "UkisAI's fine-tune of Qwen3.8-Flash-Next",
+      "about": "thinks much shorter (-63% thinking tokens, 1.8x sooner answers by its authors' numbers)",
+      "architectures": [
+        "qwen4exp"
+      ],
+      "layout": {
+        "kind": "gguf-inplace",
+        "arch": "qwen4exp"
+      },
+      "models": [
+        {
+          "id": "IQ2_XS",
+          "about": "2-bit i-quant, a little better quality, close in speed",
+          "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+          "files": [
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+              "size": 39788473344,
+              "sha256": "ca3b302d3d1eb6eddce3ea4acc79854e6cc5fdc0583e374a6a8b6bb67327743b"
+            },
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf",
+              "size": 28363693824,
+              "sha256": "e4996a6de18fd49c58d9a0040fcfd73787db6407c51973f29884bee7b14c9dbb"
+            }
+          ],
+          "anchor": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+          "downloadBytes": 69059710688,
+          "ramGb": 48,
+          "arenaGb": 35.5,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543520,
+            "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
+          }
+        },
+        {
+          "id": "IQ3_XXS",
+          "about": "3-bit i-quant, better quality, slower (more CPU work per token)",
+          "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+          "files": [
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+              "size": 39785790560,
+              "sha256": "3bddaa667c750f63baca766df9433e1afd35a139f401c5ca5e7ff560ceff3d23"
+            },
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+              "size": 36180282560,
+              "sha256": "b0b15f782af71eb471909d2f3313b2927c324962f86c084325c247cd411a0160"
+            }
+          ],
+          "anchor": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "downloadBytes": 76873616640,
+          "ramGb": 60,
+          "arenaGb": 42.9,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543520,
+            "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
+          }
+        },
+        {
+          "id": "IQ3_S",
+          "about": "3.5-bit i-quant, the best quality (matches the full model), the slowest; needs a 64 GB PC with little else running",
+          "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+          "files": [
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+              "size": 44900816736,
+              "sha256": "46cb3996cd1a17fe8bc5ae1f9bb16869480de5a03f17f868d6047a20a46edd3b"
+            },
+            {
+              "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+              "size": 38842920384,
+              "sha256": "70ce6fb48a94fe34bd7e9a53a526be68066c64b5a5077cdc82fb31350b66b608"
+            }
+          ],
+          "anchor": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+          "downloadBytes": 84651280640,
+          "ramGb": 62,
+          "arenaGb": 50.3,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543520,
+            "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
+          }
+        }
+      ],
+      "license": "Swift Open License 1.0: https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "rowBytes": 28160,
+      "visionVramGb": 1.4
+    },
+    {
+      "id": "coder",
+      "title": "Qwen3.8-Flash-Next Coder",
+      "by": "ISTA-DASLab's coding version",
+      "about": "half the experts (code, tools, images kept): needs ~32 GB of RAM, faster; weaker outside coding",
+      "architectures": [
+        "qwen4exp"
+      ],
+      "layout": {
+        "kind": "gguf-inplace",
+        "arch": "qwen4exp"
+      },
+      "models": [
+        {
+          "id": "IQ1_M",
+          "about": "the Coder's only size: half the experts, stored like IQ3_S (3.5 bits)",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+          "revision": "bba88856f8c3c0c9e40e45f82d05e228b814ac43",
+          "files": [
+            {
+              "path": "IQ1_M/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
+              "size": 29608446496,
+              "sha256": "bfa3644db4adfff072fc946c20994f2909d2cf89879d83f80a4c811d4016c211"
+            },
+            {
+              "path": "IQ1_M/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00002-of-00002.gguf",
+              "size": 28800138432,
+              "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+            }
+          ],
+          "anchor": "IQ1_M/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
+          "downloadBytes": 59316127936,
+          "ramGb": 32,
+          "arenaGb": 23.4,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
+          },
+          "profile": "expert-profile-coder.bin"
+        }
+      ],
+      "rowBytes": 28160,
+      "visionVramGb": 1.4
+    },
+    {
+      "id": "unsloth",
+      "title": "Qwen3.8-Flash-Next (Unsloth)",
+      "by": "Unsloth's 1- to 8-bit quantizations",
+      "about": "UD-IQ1_M, UD-Q2_0, UD-IQ2_XS, UD-Q2_K_XL, UD-IQ3_XXS, UD-Q3_K_XL, UD-IQ4_XS, UD-IQ4_XS-v31, UD-Q4_K_XL, UD-Q5_K_XL, UD-Q6_K_XL or Q8_0 (68 to 188 GB downloads): every expert in RAM from ~50 GB (UD-IQ1_M) to ~136 GB (Q8_0) of RAM, else part of them read from the SSD",
+      "architectures": [
+        "qwen4exp"
+      ],
+      "layout": {
+        "kind": "gguf-inplace",
+        "arch": "qwen4exp"
+      },
+      "models": [
+        {
+          "id": "UD-IQ4_XS",
+          "about": "~4-bit i-quant (Unsloth Dynamic), between IQ3_S and UD-Q4_K_XL in quality; on a PC with less than ~80 GB of RAM part of its experts are read from the SSD",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+          "files": [
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+              "size": 10946624,
+              "sha256": "5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf",
+              "size": 49835229856,
+              "sha256": "577a38a2392b40ca2193cea502e1d92f60b8cd370675d308e0ec21885d9daaa7"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf",
+              "size": 43836407744,
+              "sha256": "d4634e6d84f0ebb0940be15c90d3790bf6464e3dea3a1cddc567dc0e83ad8833"
+            }
+          ],
+          "anchor": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+          "downloadBytes": 94590127232,
+          "ramGb": 48,
+          "arenaGb": 59.5,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q4_K_XL",
+          "about": "4-bit (Unsloth Dynamic): K-quant experts, between UD-IQ4_XS and UD-Q5_K_XL in quality",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+          "files": [
+            {
+              "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+              "size": 10946624,
+              "sha256": "4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082"
+            },
+            {
+              "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+              "size": 49859583136,
+              "sha256": "3f342f1c1580473f1ee94ddd5b28206e8c07a70fa1a366f59d1d6c922919a6c9"
+            },
+            {
+              "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+              "size": 49376141504,
+              "sha256": "56758f40269cad5cd9b0d3d6fbae0f40f6d5be6de49e4ab392dbe83157d9cbd3"
+            },
+            {
+              "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+              "size": 12087983520,
+              "sha256": "753bda48b98ba4f1636134a90a967de1b2d3908a236c026e464777342e53510a"
+            }
+          ],
+          "anchor": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+          "downloadBytes": 112242197792,
+          "ramGb": 48,
+          "arenaGb": 77.0,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q5_K_XL",
+          "about": "5-bit (Unsloth Dynamic): Q5_K experts with Q8_0 downs, close to Q8_0 in quality",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+          "files": [
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf",
+              "size": 10946618,
+              "sha256": "610922cdb1afe1094e95d7a3e86b12ee33317ebbf7320ac9344e21b6ae4bb69f"
+            },
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00002-of-00006.gguf",
+              "size": 682434912,
+              "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+            },
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00003-of-00006.gguf",
+              "size": 54400261312,
+              "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+            },
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00004-of-00006.gguf",
+              "size": 49990245824,
+              "sha256": "9ee6bbe462e6830864382d629101490625b1c95afa15492b7ad550c7bed2dd13"
+            },
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00005-of-00006.gguf",
+              "size": 49882416192,
+              "sha256": "0b2437f661f584030cb5aeb8fb1bb70f6422518a6746bfcc0304167c7b6b8beb"
+            },
+            {
+              "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00006-of-00006.gguf",
+              "size": 3320101792,
+              "sha256": "55dd96c5ad0863b06b6393151b9ad0ac727b8d58a62e02a296ca5d5ddbfee4a3"
+            }
+          ],
+          "anchor": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf",
+          "downloadBytes": 159193949658,
+          "ramGb": 108,
+          "arenaGb": 98.4,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q6_K_XL",
+          "about": "6-bit (Unsloth Dynamic): Q6_K experts with Q8_0 downs",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+          "files": [
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+              "size": 10946624,
+              "sha256": "8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7"
+            },
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf",
+              "size": 682434912,
+              "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+            },
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00003-of-00006.gguf",
+              "size": 54400261312,
+              "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+            },
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00004-of-00006.gguf",
+              "size": 49814108512,
+              "sha256": "0ea4b599880a5a52fcd9c188ba1443f646c69c96571904ddbd6a79246a01a997"
+            },
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00005-of-00006.gguf",
+              "size": 49419317344,
+              "sha256": "9948e81ae8368144b135a7403d8c0f2cf9a6c2f9f692313865855b2832e696c9"
+            },
+            {
+              "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00006-of-00006.gguf",
+              "size": 14838313984,
+              "sha256": "e4ae255234f42b18012f6d6eec5bf615b57479b7e0a0233c47436a321ffeec3f"
+            }
+          ],
+          "anchor": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+          "downloadBytes": 170072925696,
+          "ramGb": 118,
+          "arenaGb": 109.2,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "Q8_0",
+          "about": "8-bit, the reference quality (every expert Q8_0); for a 192 GB PC",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+          "files": [
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf",
+              "size": 10946624,
+              "sha256": "2dabcbb53ca537a7947bc7d20414fd464eeaf4d66d43021b5b2556cc87544ad2"
+            },
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+              "size": 682434912,
+              "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+            },
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00003-of-00006.gguf",
+              "size": 54400261312,
+              "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+            },
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00004-of-00006.gguf",
+              "size": 49446841216,
+              "sha256": "bfa634025fabbd2658bf7694bc80b90e571699c768723f844c934c7ef06c691a"
+            },
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00005-of-00006.gguf",
+              "size": 49668930400,
+              "sha256": "232a8f14cc0fa4262e7efe8593774b136fe40909e39c7a020342ddaa27259a97"
+            },
+            {
+              "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00006-of-00006.gguf",
+              "size": 34015618784,
+              "sha256": "538a93bca918064983409a41187ad4c68640f9aced6f29564da8f551bf86d7a5"
+            }
+          ],
+          "anchor": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf",
+          "downloadBytes": 189132576256,
+          "ramGb": 136,
+          "arenaGb": 128.3,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-IQ1_M",
+          "about": "~1-bit (Unsloth Dynamic v3.1), the smallest download",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00001-of-00003.gguf",
+              "size": 10946618,
+              "sha256": "b0d883bb9464021f31074145af74bfc2aa2d4bf0cf506f26f6f5107f4ca6ce17"
+            },
+            {
+              "path": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00002-of-00003.gguf",
+              "size": 39196009888,
+              "sha256": "bddcd79634ccddbb2e0951345c73c6ae8bd7b12594f55a2a529474701757391e"
+            },
+            {
+              "path": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00003-of-00003.gguf",
+              "size": 28800138432,
+              "sha256": "05716382c280d999b81afff92b2d527fadbfd926ac225ffdc273f2d1d13331c6"
+            }
+          ],
+          "anchor": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00001-of-00003.gguf",
+          "downloadBytes": 68914637946,
+          "ramGb": 48,
+          "arenaGb": 34.8,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q2_0",
+          "about": "2-bit (Unsloth Dynamic v3.1)",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00001-of-00003.gguf",
+              "size": 10946618,
+              "sha256": "38803c4e8d13077165aa9854502b3d4e7fef750e72a21d27a38ee42089f96ad6"
+            },
+            {
+              "path": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00002-of-00003.gguf",
+              "size": 41738806688,
+              "sha256": "57af20207d5f18fa72fba503806d98d65f58ba3982fe55c89c6ed6e691471acc"
+            },
+            {
+              "path": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00003-of-00003.gguf",
+              "size": 28800138432,
+              "sha256": "05716382c280d999b81afff92b2d527fadbfd926ac225ffdc273f2d1d13331c6"
+            }
+          ],
+          "anchor": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00001-of-00003.gguf",
+          "downloadBytes": 71457434746,
+          "ramGb": 48,
+          "arenaGb": 37.4,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-IQ2_XS",
+          "about": "2-bit i-quant (Unsloth Dynamic v3.1)",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf",
+              "size": 10946618,
+              "sha256": "91e8dc8f1428ce25d48fd1f711e4bf1f42215c5bac0f32eeb5608e6ec7ae91e9"
+            },
+            {
+              "path": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00002-of-00003.gguf",
+              "size": 47021008288,
+              "sha256": "11a67c82f54a9edf683d6b708062de78d803921a18a6cb2bf1dd55949b4ef9bd"
+            },
+            {
+              "path": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00003-of-00003.gguf",
+              "size": 28800138432,
+              "sha256": "05716382c280d999b81afff92b2d527fadbfd926ac225ffdc273f2d1d13331c6"
+            }
+          ],
+          "anchor": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf",
+          "downloadBytes": 76739636346,
+          "ramGb": 48,
+          "arenaGb": 42.3,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q2_K_XL",
+          "about": "2-bit (Unsloth Dynamic v3.1) with some 3-bit experts",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+              "size": 10946618,
+              "sha256": "297e174dc185f2bf3ab1856461059cb8a05aa741bc27edf42461cde87e5420af"
+            },
+            {
+              "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+              "size": 49732486272,
+              "sha256": "a4782511810bb61bd6b3236607a0aad05b1bfa04b90356defd202bb17e7db16d"
+            },
+            {
+              "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00003-of-00004.gguf",
+              "size": 1037181344,
+              "sha256": "4dffc4a1cea7ad484f2d5c711b747840e459b040b636cc8ddaa524d01e60662e"
+            },
+            {
+              "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00004-of-00004.gguf",
+              "size": 28800138432,
+              "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+            }
+          ],
+          "anchor": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+          "downloadBytes": 80488295674,
+          "ramGb": 48,
+          "arenaGb": 46.0,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-IQ3_XXS",
+          "about": "3-bit i-quant (Unsloth Dynamic v3.1)",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00004.gguf",
+              "size": 10946618,
+              "sha256": "9d5644b371ffac921427c8021cc7242dab8e3ba37d7b48d1e79fe3770fbf9915"
+            },
+            {
+              "path": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00002-of-00004.gguf",
+              "size": 49946027488,
+              "sha256": "aacaff3bdb9032c2c3be428167930809735f65d3cfb204eba07d85e421e7ddf4"
+            },
+            {
+              "path": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00003-of-00004.gguf",
+              "size": 4869325888,
+              "sha256": "ef8f14e790ab471b363f146d5e8664eefbaf03e5776f317a1fb96a2bc7707b07"
+            },
+            {
+              "path": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00004-of-00004.gguf",
+              "size": 28800138432,
+              "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+            }
+          ],
+          "anchor": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00004.gguf",
+          "downloadBytes": 84533981434,
+          "ramGb": 48,
+          "arenaGb": 50.3,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-Q3_K_XL",
+          "about": "3-bit (Unsloth Dynamic v3.1) with some 4-bit experts",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00004.gguf",
+              "size": 10946618,
+              "sha256": "7666000ba91eb5527f8e12e0414de36766dc82a082876337f7827c2caa859143"
+            },
+            {
+              "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf",
+              "size": 49742117248,
+              "sha256": "e954cb3044ae087a003ce8cc1631c9d40fe15ae64a8befcf4aa06457848c647c"
+            },
+            {
+              "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00003-of-00004.gguf",
+              "size": 10911746208,
+              "sha256": "fcce26b1e5e6e54559a7e7c2f8d6e37067ec695ff1f14bce662810bde78abe1f"
+            },
+            {
+              "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00004-of-00004.gguf",
+              "size": 28800138432,
+              "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+            }
+          ],
+          "anchor": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00004.gguf",
+          "downloadBytes": 90372491514,
+          "ramGb": 48,
+          "arenaGb": 56.2,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "UD-IQ4_XS-v31",
+          "about": "~4-bit i-quant (Unsloth Dynamic v3.1), a newer file than UD-IQ4_XS with other tensor types",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "revision": "d96201194f103c906994f283f504209dc8d2a10c",
+          "files": [
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+              "size": 10946618,
+              "sha256": "93ff23a08e5cd7501f24fa16f5b415d5807d0175e04edd3ed6a7a41b601a4eef"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00004.gguf",
+              "size": 49604491008,
+              "sha256": "13d5dc8b93d039e4cfade5a9af7037f10c97f7ec4e53f75bd2e9ae34aae54aeb"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00004.gguf",
+              "size": 15256783680,
+              "sha256": "f6b9b5934908a2043732269dd740155d0f921d0763a1dcdd3452246311651f87"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00004-of-00004.gguf",
+              "size": 28800138432,
+              "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+            }
+          ],
+          "anchor": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+          "downloadBytes": 94579902746,
+          "ramGb": 48,
+          "arenaGb": 60.4,
+          "vendor": true,
+          "budget": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        }
+      ],
+      "rowBytes": 28160,
+      "visionVramGb": 1.4
+    },
+    {
+      "id": "gyro",
+      "title": "Qwen3.8-Flash-Next (Gyro)",
+      "by": "Gyro quantizations by agentionai",
+      "about": "Gyro-S (27.6 GB of memory) and Gyro-M (35 GB): the smallest sizes, for PCs with little memory; 58 and 92 GB downloads (the files include the n-gram table)",
+      "architectures": [
+        "qwen4exp"
+      ],
+      "layout": {
+        "kind": "gguf-inplace",
+        "arch": "qwen4exp"
+      },
+      "models": [
+        {
+          "id": "Gyro-S",
+          "about": "the smallest option, for PCs with little memory (27.6 GB of VRAM + RAM together); lower quality than the 2-3-bit sizes, and the 2-bit Q2_0 decodes faster",
+          "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+          "revision": "1ada08422e404aca51ab9df665f089f34c419c6b",
+          "files": [
+            {
+              "path": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+              "size": 58487015808,
+              "sha256": "c6ea1b08ca312f99095b27588ba35976b53f948268e7f91e7761926aa01d9c87"
+            }
+          ],
+          "anchor": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+          "downloadBytes": 59394558816,
+          "ramGb": 27.6,
+          "arenaGb": 25.8,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        },
+        {
+          "id": "Gyro-M",
+          "about": "about IQ3_XXS quality with about 20% less GPU memory (35 GB of VRAM + RAM together); decodes about 16-21% slower than Q2_0 on 12 GB cards",
+          "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+          "revision": "1ada08422e404aca51ab9df665f089f34c419c6b",
+          "files": [
+            {
+              "path": "Qwen3.8-Flash-Next-Gyro-M-TQ2_0.gguf",
+              "size": 91965774272,
+              "sha256": "7aa36d15131d255179ab6c87fa9c9f81a0b541fc9e81e959d4c3e29eb20feb5f"
+            }
+          ],
+          "anchor": "Qwen3.8-Flash-Next-Gyro-M-TQ2_0.gguf",
+          "downloadBytes": 92873317280,
+          "ramGb": 35.0,
+          "arenaGb": 32.1,
+          "vendor": true,
+          "mmproj": {
+            "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+            "size": 907543008,
+            "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+            "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+            "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+          }
+        }
+      ],
+      "license": "Qwen Community License 1.0 (Qwen3.8-Flash-Next's; the Gyro files are agentionai's quantization): https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "rowBytes": 28160,
+      "visionVramGb": 1.4
     }
   ]
 };

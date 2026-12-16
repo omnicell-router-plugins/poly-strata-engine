@@ -7,7 +7,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { polyHost } from './host.js';
+import { readBuildMeta } from './capabilities.js';
+import { polyHost, polyHomeDir } from './host.js';
 import { CUDA_LIB_FILES, ENGINE_ID, FRONT_END_MARKER, TERMINAL_MARKERS, type PolySetupValues } from './types.js';
 
 export type SetupNormalize =
@@ -143,6 +144,18 @@ function conventionalDirs(): string[] {
   return out;
 }
 
+/** Explicit workspace override set by the operator (Engine setup or env var),
+ *  distinct from background auto-discovery. */
+export function explicitWorkspacePin(): string | null {
+  const setupPin = storedSetup().workspace?.trim();
+  if (setupPin) return setupPin;
+  for (const key of ['POLYSTRATA_HOME', 'POLYSTRATA_DIR', 'STRATA_INSTALL_DIR'] as const) {
+    const value = process.env[key]?.trim();
+    if (value) return value;
+  }
+  return null;
+}
+
 function discoveryPins(): string[] {
   const out: string[] = [];
   const add = (value: string | null | undefined) => {
@@ -152,16 +165,16 @@ function discoveryPins(): string[] {
   add(process.env.POLYSTRATA_HOME);
   add(process.env.POLYSTRATA_DIR);
   add(process.env.STRATA_INSTALL_DIR);
-  for (const file of vendorSettingsFiles()) {
-    for (const pin of pinsFromVendorSettings(file)) add(pin);
-  }
-  for (const dir of vendorAppInstallDirs()) add(dir);
-  for (const dir of conventionalDirs()) add(dir);
   try {
     add(polyRuntimeDir());
   } catch {
     /* no host: nothing to discover under the gateway home */
   }
+  for (const file of vendorSettingsFiles()) {
+    for (const pin of pinsFromVendorSettings(file)) add(pin);
+  }
+  for (const dir of vendorAppInstallDirs()) add(dir);
+  for (const dir of conventionalDirs()) add(dir);
   const seen = new Set<string>();
   return out.filter((pin) => {
     const resolved = path.resolve(expandHome(pin));
@@ -197,9 +210,9 @@ export function workspaceMissingMarkers(dir: string): string[] {
   return TERMINAL_MARKERS.filter((marker) => !fs.existsSync(path.join(dir, marker)));
 }
 
-/** The gateway-managed terminal root (`<OCR home>/poly-strata/terminal`). */
+/** The gateway-managed terminal root (`<OCR home>/engines/poly-strata-engine/terminal`). */
 export function polyRuntimeDir(): string {
-  return path.join(polyHost().ocrHome(), 'poly-strata', 'terminal');
+  return path.join(polyHomeDir(), 'terminal');
 }
 
 function managedRuntimeRoot(): string | null {
@@ -249,7 +262,7 @@ export function workspaceReady(dir: string): boolean {
 export function polyDataRoot(): string {
   const pin = storedSetup().dataRoot?.trim();
   if (pin) return path.resolve(expandHome(pin));
-  return path.join(polyHost().ocrHome(), 'poly-strata', 'data');
+  return path.join(polyHomeDir(), 'data');
 }
 
 export interface PythonChoice {
@@ -301,10 +314,10 @@ export function pythonFor(workspace: string): PythonChoice | null {
 export function systemPythons(): string[] {
   const found: string[] = [];
   const add = (file: string) => {
-    if (fs.existsSync(file)) found.push(file);
+    if (fs.existsSync(file) && !found.includes(file)) found.push(file);
   };
+  const home = os.homedir();
   if (process.platform === 'win32') {
-    const home = os.homedir();
     const roots = [
       path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Programs', 'Python'),
       process.env.ProgramFiles || path.join('C:', path.sep, 'Program Files'),
@@ -318,7 +331,14 @@ export function systemPythons(): string[] {
       for (const version of versions) add(path.join(root, version, 'python.exe'));
     }
   } else {
-    for (const file of ['/usr/local/bin/python3', '/usr/bin/python3', '/opt/homebrew/bin/python3']) add(file);
+    const candidates = [
+      path.join(home, '.pyenv', 'shims', 'python3'),
+      path.join(home, '.local', 'share', 'mise', 'shims', 'python3'),
+      '/opt/homebrew/bin/python3',
+      '/usr/local/bin/python3',
+      '/usr/bin/python3',
+    ];
+    for (const file of candidates) add(file);
   }
   return found;
 }
@@ -348,18 +368,39 @@ function isDir(dir: string): boolean {
   }
 }
 
-function isCudaLibFile(name: string): boolean {
-  if (process.platform === 'win32') {
+export function cudaLibFilesFor(
+  cudaMajor = 13,
+  platform: NodeJS.Platform = process.platform,
+): readonly string[] {
+  const major = Number.isInteger(cudaMajor) && cudaMajor > 0 ? cudaMajor : 13;
+  if (major === 13) return platform === 'win32' ? CUDA_LIB_FILES.win32 : CUDA_LIB_FILES.posix;
+  return platform === 'win32'
+    ? [`cublas64_${major}.dll`, `cudart64_${major}.dll`]
+    : [`libcublas.so.${major}`, `libcudart.so.${major}`];
+}
+
+function isCudaLibFile(
+  name: string,
+  cudaMajor = 13,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  const files = cudaLibFilesFor(cudaMajor, platform);
+  if (platform === 'win32') {
     const lower = name.toLowerCase();
-    return CUDA_LIB_FILES.win32.some((file) => lower === file);
+    return files.some((file) => lower === file);
   }
-  return CUDA_LIB_FILES.posix.some((prefix) => name.startsWith(prefix));
+  return files.some((prefix) => name.startsWith(prefix));
 }
 
 /** The parent directories of the CUDA library files under `root`, depth-first:
  *  the vendor's `cuda_lib_dirs()` rglob. Symlinked dirs are not descended into
  *  (rglob does not either); symlinked FILES still match, as a glob would. */
-function cudaDirsUnder(root: string, depth: number, found: Set<string>): void {
+function cudaDirsUnder(
+  root: string,
+  depth: number,
+  found: Set<string>,
+  cudaMajor: number,
+): void {
   if (depth > 6) return;
   let entries: fs.Dirent[];
   try {
@@ -369,8 +410,8 @@ function cudaDirsUnder(root: string, depth: number, found: Set<string>): void {
   }
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      cudaDirsUnder(path.join(root, entry.name), depth + 1, found);
-    } else if (isCudaLibFile(entry.name)) {
+      cudaDirsUnder(path.join(root, entry.name), depth + 1, found, cudaMajor);
+    } else if (isCudaLibFile(entry.name, cudaMajor)) {
       found.add(root);
     }
   }
@@ -408,59 +449,128 @@ function sitePackageDirs(workspace: string): string[] {
 }
 
 /** Library directories the front-end hands the engine's child process. The
- *  order is the vendor's `engine_step`: a BUILD.json `lib_dirs` list (resolved
- *  inside the engine folder — the ready-made HIP engine's `rocm/bin`), else
- *  `cuda_dirs`, else the CUDA wheels' actual library folders found by file
- *  name, exactly as `cuda_lib_dirs()` locates them. Only directories that
- *  exist are returned. */
+ *  order follows the vendor's `engine_step`: BUILD.json `lib_dirs` resolved
+ *  inside the engine folder, then `cuda_dirs` (on non-HIP/Metal builds), then
+ *  CUDA wheels under the front-end venv / Python site-packages matching the
+ *  build's CUDA major version. Only directories that exist are returned. */
 export function libDirsFor(workspace: string, engineDir: string): string[] {
   const found = new Set<string>();
-  let meta: { lib_dirs?: unknown; backend?: unknown; cuda_dirs?: unknown } = {};
-  try {
-    meta = JSON.parse(fs.readFileSync(path.join(engineDir, 'BUILD.json'), 'utf8')) as typeof meta;
-  } catch {
-    /* an archive without BUILD.json falls through to the wheel scan */
-  }
-  if (Array.isArray(meta.lib_dirs) && meta.lib_dirs.length > 0) {
+  const meta = readBuildMeta(engineDir);
+  if (meta && meta.libDirs.length > 0) {
     const root = path.resolve(engineDir);
-    for (const entry of meta.lib_dirs) {
-      if (typeof entry !== 'string' || !entry) continue;
+    for (const entry of meta.libDirs) {
       const dir = path.isAbsolute(entry) ? entry : path.resolve(engineDir, entry);
       const rel = path.relative(root, dir);
       if (path.isAbsolute(entry) || (!rel.startsWith('..') && !path.isAbsolute(rel))) addExistingDir(found, dir);
     }
     return [...found];
   }
-  if (meta.backend === 'hip') return [];
-  if (Array.isArray(meta.cuda_dirs) && meta.cuda_dirs.length > 0) {
-    for (const entry of meta.cuda_dirs) if (typeof entry === 'string') addExistingDir(found, entry);
+  if (meta?.backend === 'hip' || meta?.backend === 'metal') return [];
+  if (meta && meta.cudaDirs.length > 0) {
+    for (const entry of meta.cudaDirs) addExistingDir(found, entry);
     return [...found];
   }
+  const cudaMajor = meta?.cudaMajor ?? 13;
   for (const site of sitePackageDirs(workspace)) {
-    cudaDirsUnder(path.join(site, 'nvidia'), 0, found);
+    cudaDirsUnder(path.join(site, 'nvidia'), 0, found, cudaMajor);
   }
   return [...found];
 }
 
-function dirHasCudaLibs(dir: string): boolean {
+function dirHasCudaLibs(
+  dir: string,
+  cudaMajor = 13,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
   let entries: fs.Dirent[];
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
     return false;
   }
-  return entries.some((entry) => !entry.isDirectory() && isCudaLibFile(entry.name));
+  return entries.some((entry) => !entry.isDirectory() && isCudaLibFile(entry.name, cudaMajor, platform));
 }
 
-/** Whether a CUDA-target launch can load the runtime it links: the wheel scan
- *  found the libraries, the engine folder carries them beside the exe (older
- *  ready-made builds do), or the inherited PATH names a system CUDA 13 — the
- *  engine child is spawned with the server's environment plus `lib_dirs`. */
-export function cudaRuntimeAvailable(workspace: string, engineDir: string): boolean {
+function envPathValue(env: NodeJS.ProcessEnv, key: string): string {
+  if (typeof env[key] === 'string') return env[key]!;
+  const lower = key.toLowerCase();
+  for (const [k, v] of Object.entries(env)) {
+    if (k.toLowerCase() === lower && typeof v === 'string') return v;
+  }
+  return '';
+}
+
+function splitEnvPaths(raw: string, sep: ';' | ':'): string[] {
+  const parts = sep === ':' ? raw.split(/:(?![\\/])/) : raw.split(sep);
+  return parts.map((dir) => dir.trim()).filter(Boolean);
+}
+
+function systemCudaSearchDirs(
+  cudaMajor: number,
+  platform: NodeJS.Platform,
+  env: NodeJS.ProcessEnv,
+): string[] {
+  const dirs: string[] = [];
+  const sep = platform === 'win32' ? ';' : ':';
+  if (platform === 'win32') {
+    for (const dir of splitEnvPaths(envPathValue(env, 'PATH'), sep)) {
+      dirs.push(dir);
+    }
+    const cudaPath = envPathValue(env, 'CUDA_PATH').trim();
+    if (cudaPath) dirs.push(path.join(cudaPath, 'bin'));
+    for (const [key, val] of Object.entries(env)) {
+      const m = /^CUDA_PATH_V(\d+)_/i.exec(key);
+      if (m && Number(m[1]) === cudaMajor && val?.trim()) dirs.push(path.join(val.trim(), 'bin'));
+    }
+  } else {
+    for (const dir of splitEnvPaths(envPathValue(env, 'LD_LIBRARY_PATH'), sep)) {
+      dirs.push(dir);
+    }
+    for (const dir of splitEnvPaths(envPathValue(env, 'PATH'), sep)) {
+      dirs.push(dir);
+    }
+    for (const homeVar of ['CUDA_HOME', 'CUDA_PATH'] as const) {
+      const root = envPathValue(env, homeVar).trim();
+      if (root) {
+        dirs.push(path.join(root, 'lib64'));
+        dirs.push(path.join(root, 'lib'));
+      }
+    }
+    if (platform === 'linux') {
+      dirs.push(
+        '/usr/local/cuda/lib64',
+        `/usr/local/cuda-${cudaMajor}/lib64`,
+        '/usr/lib/x86_64-linux-gnu',
+        '/usr/lib/aarch64-linux-gnu',
+        '/usr/lib64',
+      );
+    }
+  }
+  return dirs;
+}
+
+/** Whether a CUDA-target launch can load the runtime it links: venv wheels,
+ *  libraries beside the engine binary, or OS-standard system CUDA paths. */
+export function cudaRuntimeAvailable(
+  workspace: string,
+  engineDir: string,
+  opts: {
+    platform?: NodeJS.Platform;
+    env?: NodeJS.ProcessEnv;
+    extraSystemDirs?: readonly string[];
+    systemDirs?: readonly string[];
+  } = {},
+): boolean {
+  const platform = opts.platform ?? process.platform;
+  const env = opts.env ?? process.env;
+  const cudaMajor = readBuildMeta(engineDir)?.cudaMajor ?? 13;
   if (libDirsFor(workspace, engineDir).length > 0) return true;
-  if (dirHasCudaLibs(engineDir)) return true;
-  for (const dir of (process.env.PATH ?? '').split(path.delimiter)) {
-    if (dir && dirHasCudaLibs(dir)) return true;
+  if (dirHasCudaLibs(engineDir, cudaMajor, platform)) return true;
+  const searchDirs = opts.systemDirs
+    ? [...opts.systemDirs]
+    : [...systemCudaSearchDirs(cudaMajor, platform, env), ...(opts.extraSystemDirs ?? [])];
+  for (const dir of searchDirs) {
+    if (dir && dirHasCudaLibs(dir, cudaMajor, platform)) return true;
   }
   return false;
 }

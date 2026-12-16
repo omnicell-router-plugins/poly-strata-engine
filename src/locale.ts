@@ -103,8 +103,8 @@ export const HINT_CONVERSATION_CACHE: Record<string, string> = {
 };
 
 export const OPTION_CACHE_AUTO: Record<string, string> = {
-  'en-US': 'auto (up to 8 GiB, 40% of the RAM free after load)',
-  'zh-CN': 'auto(最高 8 GiB,为加载后空闲内存的 40%)',
+  'en-US': 'Automatic (up to 8 GiB, 40% of the RAM free after load)',
+  'zh-CN': '自动（最高 8 GiB，为加载后空闲内存的 40%）',
 };
 
 export const OPTION_CACHE_OFF: Record<string, string> = {
@@ -119,9 +119,9 @@ export const FIELD_VRAM_RESERVE: Record<string, string> = {
 
 export const HINT_VRAM_RESERVE: Record<string, string> = {
   'en-US':
-    'The --vram-reserve-mib the engine leaves free for other programs (a game, another model); the expert cache takes that much less. Blank = 700, the engine default (the leave-room switch states it).',
+    'The --vram-reserve-mib the engine leaves free for other programs; the expert cache takes that much less. Blank = 700 on discrete/UMA PCs (raised to the WDDM floor of 640–1280 MiB on all discrete Windows GPUs); omitted on Apple Silicon unified memory unless set explicitly.',
   'zh-CN':
-    '引擎为其他程序(游戏、另一个模型)保留的 --vram-reserve-mib,专家缓存相应减少。留空 = 700(引擎默认,与“预留”开关一致)。',
+    '引擎为其他程序保留的 --vram-reserve-mib，专家缓存相应减少。留空 = 独显及核显/UMA 机器默认 700 MiB（Windows 所有独显按显卡提升至 640–1280 MiB WDDM 下限）；Apple Silicon 统一内存默认省略该参数。',
 };
 
 export const FIELD_THREADS: Record<string, string> = {
@@ -158,6 +158,54 @@ export const FIELD_KV_STREAMING: Record<string, string> = {
   'zh-CN': 'KV 缓存放内存',
 };
 
+export const FIELD_PLE_MODE: Record<string, string> = {
+  'en-US': 'PLE n-gram table I/O',
+  'zh-CN': 'PLE n-gram 表读取',
+};
+
+export const HINT_PLE_MODE: Record<string, string> = {
+  'en-US':
+    'Where qwen4exp\'s large PLE table is read from. Auto picks RAM mapping on mechanical HDD/network storage or when system RAM cleanly holds experts plus the table, and SSD direct reads (--ple-direct) on SSDs with tighter RAM (saves 20+ GiB RAM and speeds up cold loads); Auto-Tune benchmarks both on SSDs.',
+  'zh-CN':
+    '控制 qwen4exp 模型大体积 PLE 表的读取方式。自动：机械硬盘或网络盘默认保持内存映射（避免高延迟随机寻道）；SSD 且内存偏紧时自动走直读（--ple-direct，可省下 20+ GiB 内存并加速冷加载）；自动调优会在 SSD 上实测对比两者。',
+};
+
+export const WARN_PLE_DIRECT_ON_HDD: Record<string, string> = {
+  'en-US':
+    'Direct PLE reads (--ple-direct) are enabled while this model sits on a mechanical HDD — random disk seeks cut speed to a few tok/s. Switch "PLE n-gram table I/O" to Auto or RAM mmap, or move the model to an NVMe SSD.',
+  'zh-CN':
+    '当前模型位于机械硬盘，但已强制启用 PLE 直读（--ple-direct）——机械盘随机寻道会把首字与生成压到仅数 tok/s。建议将「PLE n-gram 表读取」改为自动或内存映射，或将模型移至 NVMe SSD。',
+};
+
+export const WARN_PLE_DIRECT_ON_NETWORK: Record<string, string> = {
+  'en-US':
+    'Direct PLE reads (--ple-direct) are enabled while this model sits on a network drive — remote random seeks severely degrade speed. Switch "PLE n-gram table I/O" to Auto or RAM mmap, or move the model to a local SSD.',
+  'zh-CN':
+    '当前模型位于网络盘，但已启用 PLE 直读（--ple-direct）——跨网络随机读取会严重拖慢速度。建议改为自动或内存映射，或将模型移至本地 SSD。',
+};
+
+export const INFO_PLE_AUTO_MMAP_ON_HDD: Record<string, string> = {
+  'en-US':
+    'Free RAM is tight for the full PLE table, so on an SSD Auto would use --ple-direct; because this model sits on a mechanical HDD/network drive, Auto kept RAM mmap (--ple-mmap) to avoid seek stalls. Free RAM above 8.5 GiB or move the model to an NVMe SSD for best speed.',
+  'zh-CN':
+    '可用内存对完整 PLE 表偏紧（放在 SSD 上时自动模式会启用 --ple-direct），但检测到模型位于机械硬盘/网络盘，自动模式已保持内存映射（--ple-mmap）以避免随机寻道拖慢。建议保持可用内存在 8.5 GiB 以上或将模型移至 NVMe SSD。',
+};
+
+export const OPTION_PLE_AUTO: Record<string, string> = {
+  'en-US': 'Auto (follow free RAM)',
+  'zh-CN': '自动（按可用内存）',
+};
+
+export const OPTION_PLE_DIRECT: Record<string, string> = {
+  'en-US': 'Direct SSD read (--ple-direct)',
+  'zh-CN': 'SSD 直读（--ple-direct，省内存快加载）',
+};
+
+export const OPTION_PLE_MMAP: Record<string, string> = {
+  'en-US': 'RAM mmap (--ple-mmap)',
+  'zh-CN': '内存映射（--ple-mmap）',
+};
+
 export const HINT_KV_STREAMING: Record<string, string> = {
   'en-US':
     'From a 64K context, keeps the KV cache in RAM and only the attention window in VRAM, so more experts fit on the card (--kv-resident 32768). Opt-in: it can decode slower and use fewer experts (the vendor never turns it on by itself).',
@@ -177,14 +225,43 @@ export const HINT_MMPROJ: Record<string, string> = {
     '用于图像的 mmproj GGUF。留空:在权重旁扫描(同目录,再向上查找);目录安装会把投影器放在仓库根目录。',
 };
 
+export const FIELD_VISION_DEVICE: Record<string, string> = {
+  'en-US': 'Image encoder device',
+  'zh-CN': '图像编码器设备',
+};
+
+export const HINT_VISION_DEVICE: Record<string, string> = {
+  'en-US':
+    'Auto follows hardware and model footprint: unified memory and large cards run the image encoder on the GPU, smaller discrete cards fall back to CPU (15.5 GiB or 23.5 GiB depending on model size). GPU forces the encoder onto the card; CPU keeps VRAM for the weights.',
+  'zh-CN':
+    '自动：按硬件与模型大小适配——统一内存和大显存显卡在 GPU 上运行图像编码器，较小独显自动回退至 CPU（按模型结构区分为 15.5 GiB 或 23.5 GiB）。GPU 强制放显卡；CPU 将显存完全留给权重。',
+};
+
+export const OPTION_VISION_AUTO: Record<string, string> = {
+  'en-US': 'Auto (follow card size)',
+  'zh-CN': '自动（按显卡容量）',
+};
+
+export const OPTION_VISION_GPU: Record<string, string> = {
+  'en-US': 'GPU (image encoder on the card)',
+  'zh-CN': 'GPU（编码器放显卡）',
+};
+
+export const OPTION_VISION_CPU: Record<string, string> = {
+  'en-US': 'CPU (free the card for the model)',
+  'zh-CN': 'CPU（把显卡留给模型）',
+};
+
 export const FIELD_KV: Record<string, string> = {
   'en-US': 'KV cache type',
   'zh-CN': 'KV 缓存类型',
 };
 
 export const HINT_KV: Record<string, string> = {
-  'en-US': 'Only the words this family\'s engine code accepts are offered; fp16 is the engine default.',
-  'zh-CN': '仅列出该系列引擎代码支持的类型;fp16 为引擎默认。',
+  'en-US':
+    'Only KV cache formats supported by this model family/architecture, GPU backend/compute capability, and installed strata-poly binary are offered; fp16 is the engine default.',
+  'zh-CN':
+    '仅列出当前模型系列/架构、GPU 后端/算力以及已安装 strata-poly 二进制实际支持的 KV 缓存格式；fp16 为引擎默认。',
 };
 
 export const OPTION_FP16: Record<string, string> = {
@@ -199,9 +276,9 @@ export const FIELD_WORKSPACE: Record<string, string> = {
 
 export const HINT_WORKSPACE: Record<string, string> = {
   'en-US':
-    'Blank = auto-discover the gateway-managed `<OCR home>/poly-strata/terminal`, a PolyStrata installer folder, or a checkout in a conventional place. Pin the folder containing `serve/server.py` (or the checkout root, whose `terminal/` is used).',
+    'Blank = auto-discover the gateway-managed `<OCR home>/engines/poly-strata-engine/terminal`, a PolyStrata installer folder, or a checkout in a conventional place. Pin the folder containing `serve/server.py` (or the checkout root, whose `terminal/` is used).',
   'zh-CN':
-    '留空 = 自动发现网关托管的 `<OCR 主目录>/poly-strata/terminal`、PolyStrata 安装器的目录，或常见位置的源码检出。也可指定包含 `serve/server.py` 的目录（或仓库根目录，自动使用其 `terminal/`）。',
+    '留空 = 自动发现网关托管的 `<OCR 主目录>/engines/poly-strata-engine/terminal`、PolyStrata 安装器的目录，或常见位置的源码检出。也可指定包含 `serve/server.py` 的目录（或仓库根目录，自动使用其 `terminal/`）。',
 };
 
 export const FIELD_DATA_ROOT: Record<string, string> = {
@@ -210,8 +287,8 @@ export const FIELD_DATA_ROOT: Record<string, string> = {
 };
 
 export const HINT_DATA_ROOT: Record<string, string> = {
-  'en-US': 'Tokenizer packs, run configs and logs. Blank = `<OCR home>/poly-strata/data`.',
-  'zh-CN': '分词器包、运行配置与日志。留空 = `<OCR 主目录>/poly-strata/data`。',
+  'en-US': 'Tokenizer packs, run configs and logs. Blank = `<OCR home>/engines/poly-strata-engine/data`.',
+  'zh-CN': '分词器包、运行配置与日志。留空 = `<OCR 主目录>/engines/poly-strata-engine/data`。',
 };
 
 export const FIELD_PYTHON: Record<string, string> = {
@@ -229,5 +306,12 @@ export const HINT_PYTHON: Record<string, string> = {
 export const PART_FRONT_END: Record<string, string> = {
   'en-US': 'Python front-end',
   'zh-CN': 'Python 前端',
+};
+
+export const ESTIMATE_DETAIL: Record<string, string> = {
+  'en-US':
+    'PolyStrata vendor estimate: weights, caches, buffers and reserve, plus the routed experts the card holds; RAM counts only the experts the card cannot hold (OS file cache). Excludes runtime scratch space and driver overhead.',
+  'zh-CN':
+    'PolyStrata 厂商估算:权重、缓存、缓冲区与预留,加上显卡可容纳的路由专家;内存仅计显卡放不下的专家(由系统文件缓存承载)。不含运行时临时缓冲和驱动开销。',
 };
 

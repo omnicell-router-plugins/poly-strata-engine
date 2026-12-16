@@ -6,7 +6,7 @@
  * only the terminal is the front-end: its venv and its pinned packages are
  * what `serve/server.py` needs. Three states are reported by ONE row:
  *
- *  - managed (`<OCR home>/poly-strata/terminal`): install/extract/venv here,
+ *  - managed (`<OCR home>/engines/poly-strata-engine/terminal`): install/extract/venv here,
  *    `installAsset` owns it and `removeAsset` may delete it;
  *  - operator tree (a setup pin or vendor install discovery): reported, never
  *    touched — the gateway refuses to delete a directory it did not create;
@@ -16,12 +16,18 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { EngineAsset, EngineAssetResult, EngineHostSdk } from '../../../backend/src/local/engine-runtime.js';
+import type {
+  EngineAsset,
+  EngineAssetResult,
+  EngineDetectSummary,
+  EngineHostSdk,
+} from '../../../backend/src/local/engine-runtime.js';
 import type { InstallEvent } from '../../../backend/src/local/install.js';
 import { polyHost } from './host.js';
 import { PART_FRONT_END } from './locale.js';
 import {
   configuredWorkspace,
+  explicitWorkspacePin,
   frontEndMarkerPath,
   isManagedRuntime,
   polyRuntimeDir,
@@ -33,6 +39,7 @@ import {
 } from './settings.js';
 import {
   CUDA_WHEELS,
+  ENGINE_ID,
   FRONT_END_ASSET_ID,
   FRONT_END_SOURCE_TAG,
   FRONT_END_SOURCE_URL,
@@ -47,6 +54,7 @@ const CUDA_WHEELS_LABEL = 'NVIDIA CUDA libraries (cuBLAS, CUDA runtime)';
 type InstallOpts = {
   signal?: AbortSignal;
   onEvent?: (event: InstallEvent) => void;
+  detect?: EngineDetectSummary;
 };
 
 export interface ChildRun {
@@ -54,6 +62,23 @@ export interface ChildRun {
   code: number | null;
   lines: string[];
   error?: string;
+}
+
+/** Install NVIDIA CUDA wheels only on x64 win/linux when NVIDIA hardware is
+ *  detected or a CUDA engine target is already installed. When `detect` is
+ *  omitted by the caller, preserve the conservative default. */
+export function shouldInstallCudaWheels(opts: {
+  platform?: NodeJS.Platform;
+  arch?: string;
+  detect?: EngineDetectSummary;
+  installedTargets?: readonly string[];
+} = {}): boolean {
+  const platform = opts.platform ?? process.platform;
+  const arch = opts.arch ?? process.arch;
+  if ((platform !== 'win32' && platform !== 'linux') || arch !== 'x64') return false;
+  if (opts.installedTargets?.some((target) => target.startsWith('cuda'))) return true;
+  if (opts.detect) return opts.detect.nvidia === true;
+  return true;
 }
 
 export function frontEndAsset(): EngineAsset {
@@ -65,9 +90,6 @@ export function frontEndAsset(): EngineAsset {
     kind: 'front-end',
     label: PART_FRONT_END,
     name: workspace?.dir ?? 'PolyStrata terminal',
-    // Always offered: an absent row installs, and a managed row reinstalls or
-    // updates. An operator's own tree is reported as pinned and gets no action
-    // because `installed.managed` is false.
     offered: { version: FRONT_END_SOURCE_VERSION },
     ...(ready && workspace
       ? {
@@ -96,18 +118,19 @@ export async function installFrontEnd(
   } catch (err) {
     return { ok: false, code: 'no-host', error: message(err) };
   }
-  // A complete tree outside the gateway wins discovery over the managed root,
-  // so a managed install would download and build for minutes and then never
-  // launch. Refuse with the fix instead of leaving a shadowed copy behind.
-  const active = configuredWorkspace();
+  // Only an explicit operator pin (Engine setup field or env var) shadows a
+  // managed install; unpinned conventional directories yield to the managed
+  // tree in discovery so the Console Install action stays unblocked.
+  const pin = explicitWorkspacePin();
+  const active = pin ? configuredWorkspace() : null;
   if (active && !isManagedRuntime(active.dir) && workspaceReady(active.dir)) {
     return {
       ok: false,
       code: 'pinned-workspace',
       error:
-        `${active.dir} is a complete PolyStrata front-end outside the gateway and discovery always picks it first; ` +
-        `a gateway-managed install at ${dest} could never launch. Update that tree yourself, or move it out of the way ` +
-        'to let the gateway install and manage its own copy.',
+        `${active.dir} is a complete PolyStrata front-end pinned outside the gateway and discovery always picks it first; ` +
+        `a gateway-managed install at ${dest} could never launch. Clear the pin to let the gateway install and manage its own copy, ` +
+        'or update that pinned tree yourself.',
     };
   }
   const staging = path.join(path.dirname(dest), `.source-${process.pid}-${Date.now()}`);
@@ -143,16 +166,20 @@ export async function installFrontEnd(
         error: `the source release has no terminal/ tree under ${archive.dir}`,
       };
     }
-    const python = await findPython(opts.signal);
-    if (!python) {
+    const foundPython = await findPython(opts.signal);
+    if (!foundPython.ok) {
       return {
         ok: false,
         code: 'python-missing',
-        error:
-          `Python ${MIN_PYTHON.join('.')}+ is required to build the front-end venv. ` +
-          'Install Python (python.org) or pin an interpreter in Engine settings, then retry.',
+        error: foundPython.missingVenv
+          ? `Python ${foundPython.missingVenv.version} (${foundPython.missingVenv.cmd}) is installed, ` +
+            'but its standard-library venv module is missing (on Debian/Ubuntu: sudo apt install python3-venv), ' +
+            'or pin another interpreter with venv in Engine settings.'
+          : `Python ${MIN_PYTHON.join('.')}+ with venv is required to build the front-end venv. ` +
+            'Install Python (python.org or system package) or pin an interpreter in Engine settings, then retry.',
       };
     }
+    const python = foundPython.python;
     replaceTree(terminal, dest);
 
     const venv = path.join(dest, '.venv');
@@ -183,9 +210,6 @@ export async function installFrontEnd(
         error: `${dest} has no requirements.txt; the release is not a terminal tree`,
       };
     }
-    // `finalize` locks the console's Cancel button, and pip can run for
-    // minutes; stay on the download stage (which is what pip is doing) until
-    // the packages are in place.
     emit({ type: 'stage', stage: 'download', asset: 'requirements.txt', assetIndex: 1, assetTotal: 1 });
     const pip = await runChild(
       venvPython,
@@ -200,15 +224,14 @@ export async function installFrontEnd(
         error: cancelled ? 'front-end install cancelled' : `pip install failed: ${tail(pip)}`,
       };
     }
-    // A ready-made NVIDIA engine links cuBLAS and the CUDA runtime but its
-    // archive carries neither: the vendor installs NVIDIA's wheels into the
-    // front-end Python (`pip_cuda_libs`), and the run config points the
-    // engine's PATH at them. Without this step the engine starts and dies at
-    // load (exit 0xC0000135, "a DLL the program needs was not found"), so the
-    // wheels are part of the front-end, not an optional extra. The plugin
-    // publishes NVIDIA builds only on win/linux x64; macOS runs the Metal
-    // build and needs none.
-    if ((process.platform === 'win32' || process.platform === 'linux') && process.arch === 'x64') {
+    let installedTargets: string[] = [];
+    try {
+      installedTargets = host.installedEngines(ENGINE_ID).map((row) => row.target);
+    } catch {
+      installedTargets = [];
+    }
+    const needCudaWheels = shouldInstallCudaWheels({ detect: opts.detect, installedTargets });
+    if (needCudaWheels) {
       emit({ type: 'stage', stage: 'download', asset: CUDA_WHEELS_LABEL, assetIndex: 1, assetTotal: 1 });
       const cuda = await runChild(
         venvPython,
@@ -229,7 +252,11 @@ export async function installFrontEnd(
     emit({ type: 'stage', stage: 'finalize' });
     fs.writeFileSync(
       frontEndMarkerPath(dest),
-      `${JSON.stringify({ version: FRONT_END_SOURCE_VERSION, installedAt: Date.now() }, null, 2)}\n`,
+      `${JSON.stringify({
+        version: FRONT_END_SOURCE_VERSION,
+        installedAt: Date.now(),
+        cudaWheelsInstalled: needCudaWheels,
+      }, null, 2)}\n`,
     );
     return { ok: true, fetched: true };
   } catch (err) {
@@ -257,9 +284,6 @@ export async function removeFrontEnd(assetId: string): Promise<EngineAssetResult
       error: `${workspace.dir} belongs to the operator; the gateway will not delete it`,
     };
   }
-  // A failed or cancelled install leaves the managed root without its marker
-  // (and therefore without a workspace row); it is still the gateway's own
-  // directory, so cleaning it up is allowed.
   if (!fs.existsSync(dest)) {
     return { ok: false, code: 'not-managed', error: 'the gateway has not installed a front-end' };
   }
@@ -271,8 +295,6 @@ export async function removeFrontEnd(assetId: string): Promise<EngineAssetResult
   }
 }
 
-/** The release archive's root may be the repo root (with `terminal/`) or the
- *  terminal tree itself; GitHub's zip adds one wrapper directory. */
 function locateTerminal(root: string): string | null {
   const direct = path.join(root, 'terminal');
   if (workspaceReady(direct)) return direct;
@@ -297,19 +319,36 @@ function replaceTree(source: string, dest: string): void {
   try {
     fs.renameSync(source, dest);
   } catch {
-    // A rename can fail on a cross-device staging root (or Windows' lock on a
-    // just-written file). Copy + remove is the safe fallback.
     fs.cpSync(source, dest, { recursive: true });
     fs.rmSync(source, { recursive: true, force: true });
   }
 }
 
-interface PythonRun {
+export interface PythonRun {
   cmd: string;
   args: string[];
 }
 
-async function findPython(signal?: AbortSignal): Promise<PythonRun | null> {
+export type PythonProbeOutcome =
+  | { state: 'ok'; version: string }
+  | { state: 'no-venv'; version: string }
+  | { state: 'outdated'; version: string }
+  | { state: 'missing' }
+  | { state: 'unknown' };
+
+const PYTHON_PROBE_SCRIPT = [
+  'import sys',
+  'v = "%d.%d" % sys.version_info[:2]',
+  `if sys.version_info[:2] < (${MIN_PYTHON[0]}, ${MIN_PYTHON[1]}):`,
+  '  print("old:" + v); raise SystemExit(2)',
+  'try:',
+  '  import venv',
+  '  print("ok:" + v)',
+  'except Exception:',
+  '  print("no-venv:" + v); raise SystemExit(3)',
+].join('\n');
+
+export function pythonCandidates(): PythonRun[] {
   const seen = new Set<string>();
   const candidates: PythonRun[] = [];
   const add = (cmd: string, args: string[] = []) => {
@@ -331,36 +370,76 @@ async function findPython(signal?: AbortSignal): Promise<PythonRun | null> {
   if (WINDOWS) add('py', ['-3']);
   add(WINDOWS ? 'python' : 'python3');
   if (WINDOWS) add('python3');
+  return candidates;
+}
 
-  for (const candidate of candidates) {
-    if (signal?.aborted) return null;
-    const probe = await runChild(
-      candidate.cmd,
-      [
-        ...candidate.args,
-        '-c',
-        'import sys; print("%d.%d" % sys.version_info[:2])',
-      ],
-      { timeoutMs: 15_000, signal },
-    );
-    if (!probe.ok) continue;
-    const version = /(\d+)\.(\d+)/.exec(probe.lines.join('\n'));
-    if (!version) continue;
-    const major = Number(version[1]);
-    const minor = Number(version[2]);
-    if (major > MIN_PYTHON[0] || (major === MIN_PYTHON[0] && minor >= MIN_PYTHON[1])) {
-      return candidate;
+export async function probePythonCandidate(
+  cmd: string,
+  args: string[] = [],
+  signal?: AbortSignal,
+): Promise<PythonProbeOutcome> {
+  const probe = await runChild(
+    cmd,
+    [...args, '-c', PYTHON_PROBE_SCRIPT],
+    { timeoutMs: 15_000, signal, includeProxy: false },
+  );
+  const output = probe.lines.join('\n').trim();
+  const tagged = /^(ok|no-venv|old):(\d+\.\d+)/m.exec(output);
+  if (tagged) {
+    const [, tag, version] = tagged;
+    if (tag === 'ok') return { state: 'ok', version };
+    if (tag === 'no-venv') return { state: 'no-venv', version };
+    return { state: 'outdated', version };
+  }
+  if (probe.ok) {
+    const plain = /^(\d+)\.(\d+)/m.exec(output);
+    if (plain) {
+      const major = Number(plain[1]);
+      const minor = Number(plain[2]);
+      const version = `${major}.${minor}`;
+      if (major > MIN_PYTHON[0] || (major === MIN_PYTHON[0] && minor >= MIN_PYTHON[1])) {
+        return { state: 'ok', version };
+      }
+      return { state: 'outdated', version };
     }
   }
-  return null;
+  const errText = `${probe.error ?? ''} ${output}`.toLowerCase();
+  if (errText.includes('timed out') || errText.includes('cancelled')) return { state: 'unknown' };
+  if (errText.includes('enoent') || probe.code === 9009 || probe.code === 127 || probe.code === 1) {
+    return { state: 'missing' };
+  }
+  return probe.code === null && probe.error ? { state: 'missing' } : { state: 'unknown' };
+}
+
+type FindPythonResult =
+  | { ok: true; python: PythonRun }
+  | { ok: false; missingVenv?: { cmd: string; version: string } };
+
+async function findPython(signal?: AbortSignal): Promise<FindPythonResult> {
+  let missingVenv: { cmd: string; version: string } | undefined;
+  for (const candidate of pythonCandidates()) {
+    if (signal?.aborted) return { ok: false };
+    const outcome = await probePythonCandidate(candidate.cmd, candidate.args, signal);
+    if (outcome.state === 'ok') return { ok: true, python: candidate };
+    if (outcome.state === 'no-venv' && !missingVenv) {
+      missingVenv = { cmd: candidate.cmd, version: outcome.version };
+    }
+  }
+  return { ok: false, ...(missingVenv ? { missingVenv } : {}) };
 }
 
 /** One helper child with pipes drained into a bounded line buffer. Resolves on
- *  `close` or `exit`; kills on abort and timeout so no install step can hang. */
+ *  `close` or `exit`; kills on abort and timeout so no step can hang. */
 export function runChild(
   cmd: string,
   args: string[],
-  opts: { cwd?: string; timeoutMs?: number; signal?: AbortSignal },
+  opts: {
+    cwd?: string;
+    timeoutMs?: number;
+    signal?: AbortSignal;
+    env?: Record<string, string>;
+    includeProxy?: boolean;
+  } = {},
 ): Promise<ChildRun> {
   // ES2022 lib (repo target): Promise.withResolvers is unavailable — executor form.
   return new Promise<ChildRun>((resolve) => {
@@ -373,9 +452,16 @@ export function runChild(
     };
     let child;
     try {
+      const baseEnv: Record<string, string | undefined> = opts.includeProxy === false
+        ? { ...process.env }
+        : { ...process.env, ...host.proxyEnv() };
+      if (opts.env && WINDOWS && Object.hasOwn(opts.env, 'PATH') && Object.hasOwn(baseEnv, 'Path')) {
+        delete baseEnv.Path;
+      }
+      const env = opts.env ? { ...baseEnv, ...opts.env } : baseEnv;
       child = host.spawnChild(cmd, args, {
         cwd: opts.cwd,
-        env: { ...process.env, ...host.proxyEnv() },
+        env,
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });

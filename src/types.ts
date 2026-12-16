@@ -72,7 +72,7 @@ export interface PolyProfile {
   conversationCacheMib?: number | 'auto';
   /** MiB the engine leaves free for other programs (`--vram-reserve-mib`);
    *  the expert cache takes that much less. Unset = the leave-room switch
-   *  (700, the engine's own default). */
+   *  (700, raised to the WDDM floor on discrete Windows GPUs). */
   vramReserveMib?: number;
   /** CPU threads for the experts outside VRAM (`--threads`). Unset = the
    *  vendor's hybrid rule (only when the CPU has more E-cores than P-cores). */
@@ -89,9 +89,18 @@ export interface PolyProfile {
   /** Vision projector override. Blank = scan beside the weights; `off` (the
    *  run page's vision switch) = never read images for this model. */
   mmproj?: string;
-  /** Attention KV cache type (`q8_0`, `int8`, `fp8`, `nvfp4`). Blank/fp16 =
-   *  the engine's own default. */
+  /** Where the image encoder runs. `auto` (unset) follows the vendor's VRAM
+   *  threshold; `cpu` or `gpu` is an operator override. A CPU execution target
+   *  always runs the CPU encoder, even when `gpu` is selected. */
+  visionDevice?: 'auto' | 'gpu' | 'cpu';
+  /** Attention KV cache type (`q8_0`, `int8`, `fp8`, `nvfp4`, ...). Blank/fp16
+   *  = the engine's own default; Flash-Next treats blank/auto as the vendor's
+   *  context/VRAM-dependent default (int8 past 8K or on low VRAM, else fp16). */
   kv?: string;
+  /** PLE n-gram table I/O mode for `qwen4exp`. `auto` (unset) chooses `--ple-mmap`
+   *  when host RAM cleanly fits experts + PLE table and `--ple-direct` on tighter
+   *  RAM; `direct` forces SSD reads (`--ple-direct`), `mmap` forces host mmap (`--ple-mmap`). */
+  pleMode?: 'auto' | 'direct' | 'mmap';
 }
 
 /** One engine's installation pins (stored under `engineSetup[ENGINE_ID]`). */
@@ -105,11 +114,19 @@ export interface PolySetupValues {
   python?: string;
 }
 
-/** A catalog row with the vendor's seed expert profile, which is not part of
- *  the core catalog contract. */
+/** A catalog row with the vendor's seed expert profile and memory table
+ *  fields, which are not part of the core catalog contract. */
 export interface PolyCatalogModel extends EngineCatalogModel {
   /** `data/<name>` file the pack's expert profile starts from. */
   profile?: string;
+  /** Routed-expert bytes of the file, decimal GB (`setup.py` `arena_gb`). */
+  arenaGb?: number;
+  /** VRAM a size takes before any expert at a 32K context, GiB (`setup.py`
+   *  `vram_beside_gb`; absent = the vendor default `GLM_VRAM_BESIDE_GB`). */
+  vramBesideGb?: number;
+  /** The vendor's `budget` size flag (Unsloth quant tiers): unlocks the wider
+   *  low-VRAM rule for Flash-Next KV and the audio/vision budget sizing. */
+  budget?: boolean;
 }
 
 /** The PolyStrata catalog shape: GGUF-in-place families only. */
@@ -123,6 +140,10 @@ export interface PolyCatalogFamily
   /** The vendor's family flag: its template wraps a tool call as JSON, which
    *  the server reads with the recovery path. */
   toolCallRecovery?: boolean;
+  /** VRAM one context token takes, bytes (`setup.py` `row_bytes`). */
+  rowBytes?: number;
+  /** VRAM the GPU image encoder holds once warm (`setup.py` `vision_vram_gb`). */
+  visionVramGb?: number;
 }
 
 export interface PolyCatalog extends Omit<EngineCatalog, 'families'> {

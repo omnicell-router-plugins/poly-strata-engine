@@ -15,12 +15,15 @@ import type {
 } from '../../../backend/src/local/engine-runtime.js';
 import { resetPolyHost, setPolyHost } from '../src/host.js';
 import { frontEndAsset, installFrontEnd, removeFrontEnd } from '../src/assets.js';
-import { configuredWorkspace } from '../src/settings.js';
+import { configuredWorkspace, readFrontEndState } from '../src/settings.js';
 import { FRONT_END_MARKER, FRONT_END_SOURCE_VERSION, TERMINAL_MARKERS } from '../src/types.js';
 
 let home = '';
 let settings: { engineSetup?: Record<string, Record<string, string>> } = {};
+let installedEnginesList: Array<{ target: string }> = [];
 let pythonOk = true;
+let pythonStdout: string | null = null;
+let pythonCode: number | null = null;
 let pipOk = true;
 let cudaPipOk = true;
 let pipCalls: string[][] = [];
@@ -63,7 +66,7 @@ const host: EngineHostSdk = {
   hfCredentials: () => ({ endpoint: 'https://hf-mirror.invalid' }),
   modelsDir: () => path.join(home, 'models'),
   proxyEnv: () => ({}),
-  installedEngines: () => [],
+  installedEngines: () => installedEnginesList,
   engineInstallRoot: () => path.join(home, 'engines'),
   installArchive: async (input) => {
     await fs.promises.mkdir(input.dest, { recursive: true });
@@ -85,7 +88,10 @@ const host: EngineHostSdk = {
       fs.writeFileSync(python, '');
       return child('', 0);
     }
-    if (args.includes('-c')) return child(pythonOk ? '3.12\n' : '', pythonOk ? 0 : 1);
+    if (args.includes('-c')) {
+      if (pythonStdout !== null) return child(pythonStdout, pythonCode ?? 0);
+      return child(pythonOk ? '3.12\n' : '', pythonOk ? 0 : 1);
+    }
     if (args.includes('pip')) {
       pipCalls.push(args);
       const cuda = args.some((arg) => arg.startsWith('nvidia-'));
@@ -111,7 +117,10 @@ beforeEach(() => {
   delete process.env.POLYSTRATA_DIR;
   delete process.env.STRATA_INSTALL_DIR;
   settings = {};
+  installedEnginesList = [];
   pythonOk = true;
+  pythonStdout = null;
+  pythonCode = null;
   pipOk = true;
   cudaPipOk = true;
   pipCalls = [];
@@ -150,7 +159,7 @@ describe('front-end asset', () => {
   });
 
   test('does not call a managed tree installed before its marker exists', () => {
-    const managed = makeTerminal(path.join(home, 'poly-strata', 'terminal'));
+    const managed = makeTerminal(path.join(home, 'engines', 'poly-strata-engine', 'terminal'));
     settings = { engineSetup: { 'poly-strata-engine': { workspace: managed } } };
     expect(frontEndAsset().installed).toBeUndefined();
     fs.writeFileSync(path.join(managed, FRONT_END_MARKER), JSON.stringify({ version: FRONT_END_SOURCE_VERSION, installedAt: 1 }));
@@ -164,7 +173,7 @@ describe('front-end install', () => {
     const result = await installFrontEnd('front-end', { onEvent: (event) => events.push(event.type) });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const managed = path.join(home, 'poly-strata', 'terminal');
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
     const python = process.platform === 'win32'
       ? path.join(managed, '.venv', 'Scripts', 'python.exe')
       : path.join(managed, '.venv', 'bin', 'python');
@@ -200,13 +209,13 @@ describe('front-end install', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.code).toBe('cuda-libs-failed');
-    const managed = path.join(home, 'poly-strata', 'terminal');
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
     expect(fs.existsSync(path.join(managed, FRONT_END_MARKER))).toBe(false);
   });
 
   test('keeps the previous tree when no Python is available', async () => {
     pythonOk = false;
-    const managed = makeTerminal(path.join(home, 'poly-strata', 'terminal'));
+    const managed = makeTerminal(path.join(home, 'engines', 'poly-strata-engine', 'terminal'));
     settings = { engineSetup: { 'poly-strata-engine': { workspace: managed } } };
     const sentinel = path.join(managed, 'sentinel.txt');
     fs.writeFileSync(sentinel, 'old');
@@ -225,7 +234,7 @@ describe('front-end install', () => {
     if (result.ok) return;
     expect(result.code).toBe('pinned-workspace');
     expect(result.error).toContain(operator);
-    expect(fs.existsSync(path.join(home, 'poly-strata', 'terminal'))).toBe(false);
+    expect(fs.existsSync(path.join(home, 'engines', 'poly-strata-engine', 'terminal'))).toBe(false);
   });
 
   test('installs the managed copy when the external tree is incomplete', async () => {
@@ -234,14 +243,60 @@ describe('front-end install', () => {
     settings = { engineSetup: { 'poly-strata-engine': { workspace: operator } } };
     const result = await installFrontEnd('front-end');
     expect(result.ok).toBe(true);
-    expect(fs.existsSync(path.join(home, 'poly-strata', 'terminal', FRONT_END_MARKER))).toBe(true);
+    expect(fs.existsSync(path.join(home, 'engines', 'poly-strata-engine', 'terminal', FRONT_END_MARKER))).toBe(true);
+  });
+
+  test('skips NVIDIA CUDA wheels on non-NVIDIA AMD/CPU machines when detect reports nvidia=false', async () => {
+    const result = await installFrontEnd('front-end', {
+      detect: { platform: process.platform, arch: 'x64', nvidia: false, cudaMajor: 0, amdRocm: true, vulkan: true },
+    });
+    expect(result.ok).toBe(true);
+    expect(pipCalls.length).toBe(1);
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
+    const marker = JSON.parse(fs.readFileSync(path.join(managed, FRONT_END_MARKER), 'utf8'));
+    expect(marker.cudaWheelsInstalled).toBe(false);
+    expect(readFrontEndState(managed)?.version).toBe(FRONT_END_SOURCE_VERSION);
+  });
+
+  test('installs CUDA wheels when a cuda target is already installed even if detect.nvidia is false', async () => {
+    installedEnginesList = [{ target: 'cuda13' }];
+    const result = await installFrontEnd('front-end', {
+      detect: { platform: process.platform, arch: 'x64', nvidia: false, cudaMajor: 0, amdRocm: true, vulkan: true },
+    });
+    if (process.platform === 'win32' || process.platform === 'linux') {
+      expect(result.ok).toBe(true);
+      expect(pipCalls.length).toBe(2);
+    } else {
+      expect(result.ok).toBe(true);
+    }
+  });
+
+  test('unpinned conventional folder never blocks managed install, and managed wins discovery order', async () => {
+    const conv = makeTerminal(path.join(home, 'Downloads', 'PolyStrata-main', 'terminal'));
+    expect(configuredWorkspace()?.dir).toBe(conv);
+    const result = await installFrontEnd('front-end');
+    expect(result.ok).toBe(true);
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
+    expect(configuredWorkspace()?.dir).toBe(managed);
+    expect(frontEndAsset().installed?.managed).toBe(true);
+  });
+
+  test('reports a clear python3-venv hint when Python exists without venv', async () => {
+    pythonStdout = 'no-venv:3.12\n';
+    pythonCode = 3;
+    const result = await installFrontEnd('front-end');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe('python-missing');
+      expect(result.error).toContain('python3-venv');
+    }
   });
 });
 
 describe('front-end removal', () => {
   test('deletes the managed tree', async () => {
     expect((await installFrontEnd('front-end')).ok).toBe(true);
-    const managed = path.join(home, 'poly-strata', 'terminal');
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
     const result = await removeFrontEnd('front-end');
     expect(result.ok).toBe(true);
     expect(fs.existsSync(managed)).toBe(false);
@@ -258,7 +313,7 @@ describe('front-end removal', () => {
   });
 
   test('cleans up a partial managed tree left by a failed install', async () => {
-    const managed = path.join(home, 'poly-strata', 'terminal');
+    const managed = path.join(home, 'engines', 'poly-strata-engine', 'terminal');
     fs.mkdirSync(managed, { recursive: true });
     fs.writeFileSync(path.join(managed, 'half-extracted.txt'), 'x');
     const result = await removeFrontEnd('front-end');

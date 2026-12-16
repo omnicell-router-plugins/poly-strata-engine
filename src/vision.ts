@@ -1,12 +1,15 @@
 /**
  * The image projector (`mmproj`) the vendor's front-end hands `strata-vision`.
- * PolyStrata pins one per vision family, and a catalog install keeps it at the
- * repository root while the weights sit in a size subfolder — so the search
- * walks the weights' parents, never the whole models tree.
+ * Handles sibling discovery, self-projector guards, HIP/Metal/CUDA binary
+ * selection, and structural VRAM/hardware compatibility.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { effectiveVisionOnGpu, type VisionDeviceChoice } from './arch-adapter.js';
+import { readBuildMeta } from './capabilities.js';
+import { resolveMachineContext, type PolyMachineContext } from './machine.js';
+import type { PolyCatalogFamily } from './types.js';
 
 const NULL_PROJECTOR: Record<string, true> = { '': true, off: true, none: true, no: true, '0': true };
 
@@ -32,13 +35,12 @@ function scanDir(dir: string, modelPath: string): string | undefined {
   return candidates[0]?.file;
 }
 
-/** The projector this launch uses: the operator's pin when set (even a typo —
- *  the runner's preflight names it), else the largest `mmproj*.gguf` beside the
- *  weights, walking up to five parents and never past the models root. An
- *  explicit off-sentinel (`off`, the console's vision switch) resolves to
- *  nothing at all — a switch that means "don't read images" must not be
- *  overridden by the very file it is trying to ignore. */
-export function resolveProjector(modelPath: string, explicit: string | undefined, modelsRoot?: string): ProjectorChoice | null {
+export function resolveProjector(
+  modelPath: string,
+  explicit: string | undefined,
+  modelsRoot?: string,
+  candidates?: readonly string[],
+): ProjectorChoice | null {
   const wanted = (explicit ?? '').trim();
   if (wanted && NULL_PROJECTOR[wanted.toLowerCase()]) return null;
   if (wanted) {
@@ -46,6 +48,13 @@ export function resolveProjector(modelPath: string, explicit: string | undefined
       ? path.resolve(wanted)
       : path.resolve(path.dirname(path.resolve(modelPath)), wanted);
     return { path: resolved, exists: fs.existsSync(resolved), explicit: true };
+  }
+  const self = path.resolve(modelPath);
+  for (const candidate of candidates ?? []) {
+    if (!candidate) continue;
+    const resolved = path.resolve(candidate);
+    if (resolved === self || !fs.existsSync(resolved)) continue;
+    return { path: resolved, exists: true, explicit: false };
   }
   const root = modelsRoot ? path.resolve(modelsRoot) : undefined;
   let dir = path.dirname(path.resolve(modelPath));
@@ -67,16 +76,10 @@ export interface ProjectorChoice {
   explicit: boolean;
 }
 
-/** A pin that names the WEIGHTS is a file-picker mis-pick, never a projector:
- *  handed to `strata-vision --mmproj`, an LLM GGUF either fails to load or
- *  reads nonsense. The preflight refuses it by name instead of writing it into
- *  the run config (a real archive had `vision.mmproj` == the model file). */
 export function isSelfProjector(projector: ProjectorChoice | null, modelPath: string): boolean {
   return Boolean(projector?.exists && path.resolve(projector.path) === path.resolve(modelPath));
 }
 
-/** The vendor's image reader beside the engine binary: HIP installs carry a
- *  HIP reader plus the CPU one, CUDA and macOS carry the one program. */
 export function visionBinary(engineDir: string, target = ''): string | undefined {
   const exe = process.platform === 'win32' ? '.exe' : '';
   const cpu = `strata-vision${exe}`;
@@ -88,19 +91,72 @@ export function visionBinary(engineDir: string, target = ''): string | undefined
   return undefined;
 }
 
-/** The run config's `vision` block, exactly as the vendor writes it. */
 export function visionConfig(input: {
   engineDir: string;
   modelPath: string;
   projector: string;
   target: string;
+  vramMb?: number;
+  arch?: string | null;
+  besideGb?: number;
+  layers?: number;
+  experts?: number;
+  family?: PolyCatalogFamily;
+  visionDevice?: VisionDeviceChoice;
+  machine?: PolyMachineContext;
 }): Record<string, unknown> | undefined {
-  const exe = visionBinary(input.engineDir, input.target);
-  if (!exe) return undefined;
-  const hip = input.target.startsWith('hip');
-  const gpu = hip ? path.basename(exe).startsWith('strata-vision-hip') : input.target !== '' && input.target !== 'cpu';
-  const cpu = path.join(input.engineDir, `strata-vision${process.platform === 'win32' ? '.exe' : ''}`);
-  const cpuExe = hip && gpu && fs.existsSync(cpu) && path.resolve(cpu) !== path.resolve(exe) ? cpu : undefined;
+  const machine = input.machine ?? resolveMachineContext({
+    target: input.target,
+    vramMb: input.vramMb,
+    buildMeta: readBuildMeta(input.engineDir),
+  });
+  const exeSuffix = machine.platform === 'win32' ? '.exe' : '';
+  const cpu = path.join(input.engineDir, `strata-vision${exeSuffix}`);
+  const cpuExists = fs.existsSync(cpu);
+  const hip = machine.backend === 'hip';
+  const hipExe = path.join(input.engineDir, `strata-vision-hip${exeSuffix}`);
+  const hipExists = hip && fs.existsSync(hipExe);
+  let wantsGpu = effectiveVisionOnGpu({
+    besideGb: input.besideGb,
+    arch: input.arch,
+    family: input.family,
+    layers: input.layers,
+    experts: input.experts,
+    vramMb: input.vramMb,
+    choice: input.visionDevice,
+    machine,
+  });
+  // If BUILD.json declares compiled HIP vision archs and none matches the
+  // probed GPU, fall back safely to the CPU vision reader unless forced to GPU.
+  if (
+    hip
+    && wantsGpu
+    && input.visionDevice !== 'gpu'
+    && machine.amdGfx?.length
+    && machine.buildMeta?.visionArchs.length
+  ) {
+    const supported = machine.amdGfx.some((gfx) => machine.buildMeta!.visionArchs.includes(gfx));
+    if (!supported) wantsGpu = false;
+  }
+
+  let exe: string;
+  let gpu: boolean;
+  if (wantsGpu && hip && hipExists) {
+    exe = hipExe;
+    gpu = true;
+  } else if (wantsGpu && !hip && cpuExists) {
+    exe = cpu;
+    gpu = true;
+  } else if (cpuExists) {
+    exe = cpu;
+    gpu = false;
+  } else {
+    return undefined;
+  }
+
+  const cpuExe = gpu && cpuExists && (machine.backend === 'metal' || (hip && path.resolve(cpu) !== path.resolve(exe)))
+    ? cpu
+    : undefined;
   return {
     exe,
     mmproj: input.projector,

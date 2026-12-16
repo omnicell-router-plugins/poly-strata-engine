@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { ENGINE_ID } from './types.js';
 /**
  * The host seam (ADR-0049 §4): the core capabilities this engine needs, handed
  * in by the LOADER (the plugin host in production, a test fixture in tests) —
@@ -31,4 +33,9 @@ export function polyHost(): PolyPluginHost {
 /** Test seam: drop the host (test teardown). */
 export function resetPolyHost(): void {
   host = null;
+}
+
+/** The gateway-owned home shares the engine's installation namespace. */
+export function polyHomeDir(): string {
+  return path.join(polyHost().engineInstallRoot(), ENGINE_ID);
 }

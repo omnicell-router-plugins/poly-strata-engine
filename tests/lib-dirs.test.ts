@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { EngineHostSdk } from '../../../backend/src/local/engine-runtime.js';
+import { withLibDirsEnv } from '../src/capabilities.js';
 import { resetPolyHost, setPolyHost } from '../src/host.js';
 import { cudaRuntimeAvailable, libDirsFor } from '../src/settings.js';
 
@@ -18,6 +19,9 @@ let home = '';
 let settings: { engineSetup?: Record<string, Record<string, string>> } = {};
 const roots: string[] = [];
 const savedPath = process.env.PATH;
+const savedCudaPath = process.env.CUDA_PATH;
+const savedCudaHome = process.env.CUDA_HOME;
+const savedLdPath = process.env.LD_LIBRARY_PATH;
 
 const host: EngineHostSdk = {
   ocrHome: () => home,
@@ -58,6 +62,9 @@ beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'poly-libs-'));
   roots.push(home);
   settings = {};
+  delete process.env.CUDA_PATH;
+  delete process.env.CUDA_HOME;
+  delete process.env.LD_LIBRARY_PATH;
   resetPolyHost();
   setPolyHost(host);
 });
@@ -65,6 +72,12 @@ beforeEach(() => {
 afterEach(() => {
   if (savedPath === undefined) delete process.env.PATH;
   else process.env.PATH = savedPath;
+  if (savedCudaPath === undefined) delete process.env.CUDA_PATH;
+  else process.env.CUDA_PATH = savedCudaPath;
+  if (savedCudaHome === undefined) delete process.env.CUDA_HOME;
+  else process.env.CUDA_HOME = savedCudaHome;
+  if (savedLdPath === undefined) delete process.env.LD_LIBRARY_PATH;
+  else process.env.LD_LIBRARY_PATH = savedLdPath;
 });
 
 afterAll(() => {
@@ -115,8 +128,7 @@ describe('cudaRuntimeAvailable', () => {
     const engineDir = path.join(home, 'engine');
     fs.mkdirSync(workspace, { recursive: true });
     fs.mkdirSync(engineDir, { recursive: true });
-    process.env.PATH = path.join(home, 'empty-path');
-    expect(cudaRuntimeAvailable(workspace, engineDir)).toBe(false);
+    expect(cudaRuntimeAvailable(workspace, engineDir, { env: { PATH: path.join(home, 'empty-path') }, systemDirs: [] })).toBe(false);
   });
 
   test('true when the venv wheels are present', () => {
@@ -124,7 +136,7 @@ describe('cudaRuntimeAvailable', () => {
     makeCu13Wheels(workspace);
     const engineDir = path.join(home, 'engine');
     fs.mkdirSync(engineDir, { recursive: true });
-    expect(cudaRuntimeAvailable(workspace, engineDir)).toBe(true);
+    expect(cudaRuntimeAvailable(workspace, engineDir, { systemDirs: [] })).toBe(true);
   });
 
   test('true when the engine folder carries the libraries beside the exe', () => {
@@ -134,7 +146,7 @@ describe('cudaRuntimeAvailable', () => {
     fs.mkdirSync(engineDir, { recursive: true });
     fs.writeFileSync(path.join(engineDir, WINDOWS ? 'cublas64_13.dll' : 'libcublas.so.13'), '');
     process.env.PATH = '';
-    expect(cudaRuntimeAvailable(workspace, engineDir)).toBe(true);
+    expect(cudaRuntimeAvailable(workspace, engineDir, { systemDirs: [] })).toBe(true);
   });
 
   test('true when a system CUDA on PATH names the library', () => {
@@ -147,5 +159,46 @@ describe('cudaRuntimeAvailable', () => {
     fs.writeFileSync(path.join(cudaBin, WINDOWS ? 'cublas64_13.dll' : 'libcublas.so.13.0.96'), '');
     process.env.PATH = cudaBin;
     expect(cudaRuntimeAvailable(workspace, engineDir)).toBe(true);
+  });
+
+  test('reads BUILD.json cudaMajor on Linux LD_LIBRARY_PATH and CUDA_HOME/lib64', () => {
+    const workspace = path.join(home, 'terminal');
+    const engineDir = path.join(home, 'engine-cu12');
+    fs.mkdirSync(workspace, { recursive: true });
+    fs.mkdirSync(engineDir, { recursive: true });
+    fs.writeFileSync(path.join(engineDir, 'BUILD.json'), JSON.stringify({ backend: 'cuda', cuda: '12.6' }));
+    const ldDir = path.join(home, 'ro-cuda12', 'lib64');
+    fs.mkdirSync(ldDir, { recursive: true });
+    fs.writeFileSync(path.join(ldDir, 'libcublas.so.12'), '');
+
+    expect(cudaRuntimeAvailable(workspace, engineDir, {
+      platform: 'linux',
+      env: { PATH: '', LD_LIBRARY_PATH: ldDir },
+    })).toBe(true);
+
+    expect(cudaRuntimeAvailable(workspace, engineDir, {
+      platform: 'linux',
+      env: { PATH: '', CUDA_HOME: path.join(home, 'ro-cuda12') },
+    })).toBe(true);
+
+    expect(cudaRuntimeAvailable(workspace, engineDir, {
+      platform: 'linux',
+      env: { PATH: '' },
+      systemDirs: [path.join(home, 'missing')],
+    })).toBe(false);
+  });
+});
+
+describe('withLibDirsEnv', () => {
+  test('normalizes Windows mixed-case Path and sets LD_LIBRARY_PATH/DYLD_LIBRARY_PATH on POSIX', () => {
+    const winEnv = withLibDirsEnv({ Path: 'C:\\Windows\\System32' }, ['D:\\cuda\\bin'], 'win32');
+    expect(winEnv.Path).toBeUndefined();
+    expect(winEnv.PATH).toBe('D:\\cuda\\bin;C:\\Windows\\System32');
+
+    const linuxEnv = withLibDirsEnv({ LD_LIBRARY_PATH: '/usr/lib' }, ['/venv/nvidia/cu13/lib'], 'linux');
+    expect(linuxEnv.LD_LIBRARY_PATH).toBe('/venv/nvidia/cu13/lib:/usr/lib');
+
+    const macEnv = withLibDirsEnv({}, ['/opt/lib'], 'darwin');
+    expect(macEnv.DYLD_LIBRARY_PATH).toBe('/opt/lib');
   });
 });

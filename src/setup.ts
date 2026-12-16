@@ -6,7 +6,7 @@
  */
 import path from 'node:path';
 import type { EngineSetupSpec } from './types.js';
-import { polyHost } from './host.js';
+import { polyHomeDir } from './host.js';
 import {
   FIELD_DATA_ROOT,
   FIELD_PYTHON,
@@ -20,7 +20,7 @@ import { configuredWorkspace, normalizeSetupValues, pythonFor } from './settings
 
 function defaultDataRoot(): string {
   try {
-    return path.join(polyHost().ocrHome(), 'poly-strata', 'data');
+    return path.join(polyHomeDir(), 'data');
   } catch {
     return '';
   }
@@ -46,7 +46,7 @@ export const POLY_SETUP: EngineSetupSpec = {
       kind: 'text',
       mono: true,
       picker: 'directory',
-      placeholder: '<OCR home>/poly-strata/data',
+      placeholder: '<OCR home>/engines/poly-strata-engine/data',
     },
     {
       key: 'python',

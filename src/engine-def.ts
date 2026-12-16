@@ -200,6 +200,7 @@ function recommendTarget(detect: EngineDetectSummary): string | null {
 
 const POLY_ENGINE_DEF: EngineDef = {
   id: ENGINE_ID,
+  legacyHomeDirectory: 'poly-strata',
   name: 'PolyStrata',
   repo: APP_REPO,
   description: 'The PolyStrata strata-poly engine: MoE expert-offload GGUF serving through its Python terminal front-end.',
