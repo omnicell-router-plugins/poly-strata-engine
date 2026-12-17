@@ -50,11 +50,15 @@ import {
 const WINDOWS = process.platform === 'win32';
 const SOURCE_ASSET = FRONT_END_SOURCE_URL.split('/').pop() ?? 'PolyStrata-source.zip';
 const CUDA_WHEELS_LABEL = 'NVIDIA CUDA libraries (cuBLAS, CUDA runtime)';
+/** Bounded retries so a dead or blocked index fails in under a minute per
+ *  request instead of pip's default five retries (~90 s) per file. */
+const PIP_INSTALL_FLAGS = ['--disable-pip-version-check', '--no-input', '--timeout', '15', '--retries', '2'];
 
 type InstallOpts = {
   signal?: AbortSignal;
   onEvent?: (event: InstallEvent) => void;
   detect?: EngineDetectSummary;
+  restart?: boolean;
 };
 
 export interface ChildRun {
@@ -137,11 +141,29 @@ export async function installFrontEnd(
   const emit = (event: InstallEvent) => opts.onEvent?.(event);
 
   emit({ type: 'resolve', tag: FRONT_END_SOURCE_TAG, version: FRONT_END_SOURCE_VERSION });
+  // Check the interpreter BEFORE fetching the source release: a machine whose
+  // Python cannot bootstrap a venv must fail fast with the apt hint instead of
+  // downloading 60 MB only to stop at `python3 -m venv`.
+  const foundPython = await findPython(opts.signal);
+  if (!foundPython.ok) {
+    return {
+      ok: false,
+      code: 'python-missing',
+      error: foundPython.missingVenv
+        ? `Python ${foundPython.missingVenv.version} (${foundPython.missingVenv.cmd}) is installed, ` +
+          'but its venv/pip bootstrap module (ensurepip) is missing (on Debian/Ubuntu: sudo apt install python3-venv), ' +
+          'or pin another interpreter with venv in Engine settings.'
+        : `Python ${MIN_PYTHON.join('.')}+ with venv is required to build the front-end venv. ` +
+          'Install Python (python.org or system package) or pin an interpreter in Engine settings, then retry.',
+    };
+  }
+  const python = foundPython.python;
   emit({ type: 'stage', stage: 'download', asset: SOURCE_ASSET, assetIndex: 1, assetTotal: 1 });
   try {
     const archive = await host.installArchive({
       url: FRONT_END_SOURCE_URL,
       dest: staging,
+      ...(opts.restart ? { restart: true } : {}),
       signal: opts.signal,
       onEvent: (event) => {
         if (event.phase === 'progress') {
@@ -166,20 +188,6 @@ export async function installFrontEnd(
         error: `the source release has no terminal/ tree under ${archive.dir}`,
       };
     }
-    const foundPython = await findPython(opts.signal);
-    if (!foundPython.ok) {
-      return {
-        ok: false,
-        code: 'python-missing',
-        error: foundPython.missingVenv
-          ? `Python ${foundPython.missingVenv.version} (${foundPython.missingVenv.cmd}) is installed, ` +
-            'but its standard-library venv module is missing (on Debian/Ubuntu: sudo apt install python3-venv), ' +
-            'or pin another interpreter with venv in Engine settings.'
-          : `Python ${MIN_PYTHON.join('.')}+ with venv is required to build the front-end venv. ` +
-            'Install Python (python.org or system package) or pin an interpreter in Engine settings, then retry.',
-      };
-    }
-    const python = foundPython.python;
     replaceTree(terminal, dest);
 
     const venv = path.join(dest, '.venv');
@@ -193,7 +201,7 @@ export async function installFrontEnd(
       return {
         ok: false,
         code: cancelled ? 'download-aborted' : 'venv-failed',
-        error: cancelled ? 'front-end install cancelled' : `creating ${venv} failed: ${tail(created)}`,
+        error: cancelled ? 'front-end install cancelled' : `creating ${venv} failed: ${venvFailureReason(created)}`,
       };
     }
     const venvPython = WINDOWS
@@ -210,18 +218,19 @@ export async function installFrontEnd(
         error: `${dest} has no requirements.txt; the release is not a terminal tree`,
       };
     }
-    emit({ type: 'stage', stage: 'download', asset: 'requirements.txt', assetIndex: 1, assetTotal: 1 });
+    emit({ type: 'stage', stage: 'download', asset: 'requirements.txt', assetIndex: 1, assetTotal: 1, indeterminate: true });
+    const pipEnv = pipIndexEnv(host);
     const pip = await runChild(
       venvPython,
-      ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', '-r', requirements],
-      { cwd: dest, timeoutMs: 60 * 60_000, signal: opts.signal },
+      ['-m', 'pip', 'install', ...PIP_INSTALL_FLAGS, '-r', requirements],
+      { cwd: dest, timeoutMs: 60 * 60_000, signal: opts.signal, env: pipEnv },
     );
     if (!pip.ok) {
       const cancelled = opts.signal?.aborted;
       return {
         ok: false,
         code: cancelled ? 'download-aborted' : 'pip-failed',
-        error: cancelled ? 'front-end install cancelled' : `pip install failed: ${tail(pip)}`,
+        error: cancelled ? 'front-end install cancelled' : `pip install failed: ${pipFailureReason(pip)}`,
       };
     }
     let installedTargets: string[] = [];
@@ -232,11 +241,11 @@ export async function installFrontEnd(
     }
     const needCudaWheels = shouldInstallCudaWheels({ detect: opts.detect, installedTargets });
     if (needCudaWheels) {
-      emit({ type: 'stage', stage: 'download', asset: CUDA_WHEELS_LABEL, assetIndex: 1, assetTotal: 1 });
+      emit({ type: 'stage', stage: 'download', asset: CUDA_WHEELS_LABEL, assetIndex: 1, assetTotal: 1, indeterminate: true });
       const cuda = await runChild(
         venvPython,
-        ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', ...CUDA_WHEELS],
-        { cwd: dest, timeoutMs: 60 * 60_000, signal: opts.signal },
+        ['-m', 'pip', 'install', ...PIP_INSTALL_FLAGS, ...CUDA_WHEELS],
+        { cwd: dest, timeoutMs: 60 * 60_000, signal: opts.signal, env: pipEnv },
       );
       if (!cuda.ok) {
         const cancelled = opts.signal?.aborted;
@@ -245,7 +254,7 @@ export async function installFrontEnd(
           code: cancelled ? 'download-aborted' : 'cuda-libs-failed',
           error: cancelled
             ? 'front-end install cancelled'
-            : `${CUDA_WHEELS_LABEL} install failed: ${tail(cuda)}`,
+            : `${CUDA_WHEELS_LABEL} install failed: ${pipFailureReason(cuda)}`,
         };
       }
     }
@@ -336,13 +345,14 @@ export type PythonProbeOutcome =
   | { state: 'missing' }
   | { state: 'unknown' };
 
-const PYTHON_PROBE_SCRIPT = [
+export const PYTHON_PROBE_SCRIPT = [
   'import sys',
   'v = "%d.%d" % sys.version_info[:2]',
   `if sys.version_info[:2] < (${MIN_PYTHON[0]}, ${MIN_PYTHON[1]}):`,
   '  print("old:" + v); raise SystemExit(2)',
   'try:',
   '  import venv',
+  '  import ensurepip',
   '  print("ok:" + v)',
   'except Exception:',
   '  print("no-venv:" + v); raise SystemExit(3)',
@@ -523,8 +533,42 @@ export function runChild(
   });
 }
 
-function tail(run: ChildRun): string {
-  return run.error || run.lines.at(-1) || 'no output';
+/** pip env for install children: only a CONSOLE-stored index is injected — an
+ *  inherited PIP_INDEX_URL and the interpreter's own pip config already reach
+ *  the child, and forcing the default would override them. Plain-HTTP indexes
+ *  need PIP_TRUSTED_HOST or pip refuses them. */
+function pipIndexEnv(host: EngineHostSdk): Record<string, string> {
+  const index = host.readLocalModelSettings().pipIndex?.trim();
+  if (!index) return {};
+  const env: Record<string, string> = { PIP_INDEX_URL: index };
+  try {
+    const url = new URL(index);
+    if (url.protocol === 'http:') env.PIP_TRUSTED_HOST = url.host;
+  } catch {
+    /* an unparseable value is left for pip to refuse */
+  }
+  return env;
+}
+
+/** pip's real cause sits in the last few lines (a resolution conflict lists
+ *  the requirements above the final "No matching distribution"); one line
+ *  alone hides it. */
+function pipFailureReason(run: ChildRun): string {
+  const lines = run.lines.filter((line) => line.trim());
+  return lines.slice(-3).join(' | ') || run.error || 'no output';
+}
+
+/** Python's venv output leads with the real reason ("ensurepip is not
+ *  available") and ends with a bare "Failing command:" line; reporting only
+ *  the last line hid the fix (install python3-venv) behind a cryptic path. */
+function venvFailureReason(run: ChildRun): string {
+  const text = [run.error ?? '', ...run.lines].join('\n');
+  if (/ensurepip is not available|No module named ['"]?ensurepip|python3(?:\.\d+)?-venv/i.test(text)) {
+    return 'Python is missing the venv/pip bootstrap module (ensurepip) — install the venv package for this interpreter '
+      + '(on Debian/Ubuntu: apt-get install python3-venv; on Fedora/RHEL: dnf install python3-pip), then retry';
+  }
+  const lines = run.lines.filter((line) => line.trim());
+  return lines.slice(-3).join(' | ') || run.error || 'no output';
 }
 
 function aborted(): EngineAssetResult {

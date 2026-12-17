@@ -1,7 +1,7 @@
 {
   "id": "poly-strata-engine",
   "name": "PolyStrata Engine",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "apiVersion": 3,
   "type": "local-engine",
   "description": {
@@ -18,8 +18,8 @@
       "zh-CN": "PolyStrata 终端前端需要 Python 3.10+（含 venv 模块）。请安装 Python 3.10+ 或在引擎设置中指定兼容解释器。"
     },
     "python_venv": {
-      "en-US": "Python {python} is missing the standard-library venv module (on Debian/Ubuntu run `sudo apt install python3-venv`), needed to create the front-end environment.",
-      "zh-CN": "Python 解释器 {python} 缺少标准库 venv 模块（在 Debian/Ubuntu 上可执行 `sudo apt install python3-venv`），无法创建前端虚拟环境。"
+      "en-US": "Python {python} is missing the venv/pip bootstrap module (ensurepip); on Debian/Ubuntu run `sudo apt install python3-venv`, then retry creating the front-end environment.",
+      "zh-CN": "Python 解释器 {python} 缺少 venv/pip 引导模块（ensurepip）；在 Debian/Ubuntu 上执行 `sudo apt install python3-venv` 后重试创建前端虚拟环境。"
     },
     "cuda_runtime": {
       "en-US": "CUDA shared library ({lib}) was not found beside the front-end venv or on the system path. Reinstall the Python front-end or install a matching CUDA Toolkit.",
@@ -28,6 +28,22 @@
   },
   "logo": "logo.png",
   "changelog": [
+    {
+      "version": "0.1.2",
+      "date": "2026-12-17",
+      "notes": {
+        "en-US": "- Front-end install marks its pip requirement and CUDA-wheel stages as indeterminate so the console animates a live progress bar instead of freezing on the previous archive's finished byte count while pip downloads a large wheel.",
+        "zh-CN": "- 前端安装将 pip 依赖与 CUDA wheel 安装阶段标记为不确定进度，控制台显示流动进度条，不再停在源码包 100% 字节数上看起来像卡死（pip 下载大 wheel 期间）。"
+      }
+    },
+    {
+      "version": "0.1.1",
+      "date": "2026-12-17",
+      "notes": {
+        "en-US": "- Python probe now requires `ensurepip` as well as `venv` (Debian/Ubuntu ship `venv` without `python3-venv`); the front-end install checks the interpreter before downloading the source release, and a failed `venv` creation reports the real ensurepip cause with the `python3-venv` install hint instead of a bare `Failing command` tail.",
+        "zh-CN": "- Python 探测同时校验 `ensurepip`（Debian/Ubuntu 未装 `python3-venv` 时 `venv` 可导入但无法创建环境）；前端安装先检查解释器再下载源码包，`venv` 创建失败时展示真实的 ensurepip 原因及 `python3-venv` 安装提示，不再只显示 `Failing command` 尾部。"
+      }
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-13",
